@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peds Crash Cart</title>
+<meta name="description" content="Pediatric crash cart drug doses, volumes and equipment sizes by weight or age.">
+<meta name="theme-color" content="#d6336c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peds Cart">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* VOICE work: bedside clinical tool, calm and exact
+   IDEA the length-based colour tape on the cart, with this child's drawer pulled open
+   PICTURE the colour tape with a marker at the weight, and a result card in the drawer's colour
+   COLOUR white ground, near-black ink, the cart's seven drawer colours, red for warnings
+   TYPE Hanken Grotesk throughout, weight contrast
+   LAYOUT laptop: inputs left, drawer card right, tape full width beneath; phone: stacked, slim sticky bar */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111418;--mute:#5b636c;--line:#dfe3e7;--panel:#f4f6f8;--warn:#b42318;--warnbg:#fdecea;--ok:#1e7a3c;--okbg:#e7f5ec;--zone:#f4f6f8;--zink:#111418}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121416;--ink:#eceef0;--mute:#a3abb3;--line:#2c3136;--panel:#1b1f23;--warn:#ff8a80;--warnbg:#3a1c1a;--ok:#7fd69a;--okbg:#173222}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121416;--ink:#eceef0;--mute:#a3abb3;--line:#2c3136;--panel:#1b1f23;--warn:#ff8a80;--warnbg:#3a1c1a;--ok:#7fd69a;--okbg:#173222}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--zone);color:var(--zink);padding:8px max(5vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;font-weight:600;font-size:15px;border-bottom:1px solid rgba(0,0,0,.15)}
+.bar span{white-space:nowrap}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+h2{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 4px;font-size:15px}
+.alert{border:1px solid var(--warn);background:var(--warnbg);color:var(--ink);border-radius:8px;padding:10px 14px;font-size:14px;margin-top:14px}
+.alert b{color:var(--warn)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;margin-top:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.row{display:flex;gap:8px;align-items:stretch}
+input,select{font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+select{width:auto;flex:none;min-width:7.5em}
+.field{margin-bottom:14px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.btn{font:inherit;font-size:14px;padding:8px 12px;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button:hover,.btn:hover{border-color:var(--ink)}
+.err{color:var(--warn);font-weight:600;font-size:14px;margin-top:6px}
+.card{background:var(--zone);color:var(--zink);border-radius:12px;padding:20px;border:1px solid rgba(0,0,0,.18);display:grid;gap:14px}
+.card .big{font-size:clamp(44px,6vw,64px);font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.card .big small{font-size:22px;font-weight:600}
+.card .zn{font-size:20px;font-weight:700}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.kv div{background:rgba(255,255,255,.22);border-radius:8px;padding:8px 10px}
+.kv b{display:block;font-size:20px;white-space:nowrap}
+.kv span{font-size:13px;opacity:.9}
+.note{font-size:14px;font-weight:500}
+.tape{position:relative;margin-top:44px;display:flex;border-radius:8px;overflow:visible;border:1px solid var(--line)}
+.seg{flex:1;padding:10px 4px;text-align:center;font-size:13px;font-weight:600;line-height:1.25}
+.seg:first-child{border-radius:8px 0 0 8px}.seg:last-child{border-radius:0 8px 8px 0}
+.seg em{display:block;font-style:normal;font-weight:500}
+.mark{position:absolute;top:-36px;transform:translateX(-50%);text-align:center;font-weight:700;font-size:14px;white-space:nowrap;transition:left .25s}
+.mark::after{content:"";display:block;width:0;height:0;margin:2px auto 0;border:8px solid transparent;border-top:10px solid var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td.n{font-weight:700;font-size:18px;white-space:nowrap}
+td .c{display:block;color:var(--mute);font-size:13px}
+td .t{font-size:13px;color:var(--mute)}
+.grp td{background:var(--panel);font-weight:700;font-size:14px;padding:6px 10px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:4px;vertical-align:2px;background:var(--warnbg);color:var(--warn)}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
+.list li b{white-space:nowrap}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.seg{font-size:11px;padding:8px 1px}.seg em{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 2px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:600;flex:none}.stack td.d{display:block}.stack td.d::before{content:none}.grp td{display:block}.grp td::before{content:none}}
+@media(prefers-reduced-motion:reduce){.mark{transition:none}}
+</style>
+</head><body>
+
+<div class="bar" id="bar"></div>
+
+<section class="band"><div class="wrap">
+  <h1>Peds crash cart</h1>
+  <div class="top">
+    <form class="panel" id="f" autocomplete="off">
+      <div class="field">
+        <label for="w">Weight (kg)</label>
+        <input id="w" type="text" inputmode="decimal" placeholder="e.g. 12.5 (leave empty to estimate from age)">
+        <div class="hint">If you know the measured weight, it is always used.</div>
+      </div>
+      <div class="field">
+        <label for="age">Age</label>
+        <div class="row"><input id="age" type="text" inputmode="decimal" placeholder="e.g. 2"><select id="unit"><option value="y">years</option><option value="m">months</option></select></div>
+        <div class="hint">Used for the tube-size formulas, and to estimate weight if none is entered.</div>
+      </div>
+      <div class="field"><label>Quick picks</label>
+        <div class="chips" id="presets"></div>
+      </div>
+      <button type="button" class="btn" id="reset">Clear</button>
+      <div class="err" id="err"></div>
+    </form>
+    <div class="card" id="card"></div>
+  </div>
+
+  <div class="alert"><b>Check every dose before you give it.</b> These are standard AHA PALS 2020 doses, capped at adult maximums. Check each dose against your hospital protocol and with a second clinician. For newborn resuscitation in the delivery room, follow NRP. Weight estimated from age is only approximate, so use a measured weight or a length-based tape when you can.</div>
+
+  <div class="tape" id="tape" aria-label="Crash cart colour drawers by weight"></div>
+  <p class="small" style="margin-top:8px">The drawer bands come from your checklist. Weights that fall between two listed bands (for example 8.5 kg) use the smaller drawer. 50 kg goes to Green.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Drugs, using your cart's concentrations</h2>
+  <p class="sub" id="drugsub"></p>
+  <div class="scroll"><table class="stack" id="drugs"><thead><tr><th>Drug and concentration</th><th>Dose</th><th>Give</th><th>Draw up</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Airway and equipment</h2>
+  <p class="sub" id="eqsub"></p>
+  <div class="scroll"><table class="stack" id="eq"><thead><tr><th>Item</th><th>Calculated for this child</th><th id="eqh">In the drawer</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div><h2>Defibrillation</h2><ul class="list" id="defib"></ul></div>
+  <div><h2>Fluids</h2><ul class="list" id="fluids"></ul></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <details><summary>Formulas and sources</summary>
+  <ul class="small">
+    <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
+    <li>ETT (AHA PALS 2020): cuffed size = age/4 + 3.5 and uncuffed = age/4 + 4 from 2 years; under 1 year cuffed 3.0 and uncuffed 3.5; 1–2 years cuffed 3.5 and uncuffed 4.0. Newborns by weight: under 1 kg 2.5, 1–2 kg 3.0, 2–3 kg 3.0–3.5, over 3 kg 3.5. Depth at the lip is 3 × ID, (age/2) + 12 cm from 2 years, and weight + 6 cm for newborns. Always confirm with ETCO2, a clinical exam and a chest X-ray.</li>
+    <li>LMA by weight: under 5 kg size 1, 5–10 kg 1.5, 10–20 kg 2, 20–30 kg 2.5, 30–50 kg 3, 50–70 kg 4, over 70 kg 5.</li>
+    <li>Suction catheter is about 2 × ETT ID in Fr. Maintenance fluid uses Holliday–Segar (4-2-1 mL/kg/h).</li>
+    <li>The drug concentrations are the presentations listed on the medication drawer of the Peds Crash Cart Monthly sheet. If your stock changes, the volumes on this page will be wrong.</li>
+  </ul></details>
+</div></section>
+
+<script>
+{
+const DR=[
+ {n:'Pink',lo:0,hi:9,r:'0.5–8 kg',bg:'#f49ac1',ink:'#1a1a1a',cuf:[3,3.5,4],unc:[2.5,3],su:'6 Fr, 8 Fr',ng:'6 Fr, 8 Fr',oa:'#0, #1',iv:'22G, 24G'},
+ {n:'Purple',lo:9,hi:12,r:'9–11 kg',bg:'#7d4fae',ink:'#ffffff',cuf:[3.5,4],unc:[],su:'8 Fr, 10 Fr',ng:'8 Fr',oa:'#1',iv:'22G, 24G'},
+ {n:'Yellow',lo:12,hi:15,r:'12–14 kg',bg:'#ffd23f',ink:'#1a1a1a',cuf:[4,4.5],unc:[],su:'10 Fr',ng:'8 Fr',oa:'#2',iv:'20G, 22G'},
+ {n:'White',lo:15,hi:19,r:'15–18 kg',bg:'#ffffff',ink:'#1a1a1a',cuf:[4,4.5],unc:[],su:'10 Fr',ng:'8 Fr',oa:'#2',iv:'20G, 22G'},
+ {n:'Blue',lo:19,hi:24,r:'19–23 kg',bg:'#2563c9',ink:'#ffffff',cuf:[5,5.5],unc:[],su:'10 Fr, 12 Fr',ng:'12 Fr',oa:'#2',iv:'18G, 20G'},
+ {n:'Orange',lo:24,hi:50,r:'24–50 kg',bg:'#f7871f',ink:'#1a1a1a',cuf:[5.5,6],unc:[],su:'12 Fr, 14 Fr',ng:'14 Fr',oa:'#3',iv:'18G, 20G'},
+ {n:'Green',lo:50,hi:90,r:'50 kg +',bg:'#2e9d4a',ink:'#ffffff',cuf:[6.5,7],unc:[],su:'12 Fr, 14 Fr',ng:'16 Fr',oa:'#3',iv:'18G, 20G'}];
+
+const DRUGS=[
+ {g:'Cardiac arrest',items:[
+  {n:'Adrenaline (epinephrine), IV/IO',c:'1:10,000 minijet, 0.1 mg/mL',k:0.01,u:'mg',max:1,p:[[0.1]],dose:'0.01 mg/kg (0.1 mL/kg)',note:'Every 3–5 min. Flush with NS after each dose.'},
+  {n:'Adrenaline, via ETT',c:'1:1,000 ampoule, 1 mg/mL',k:0.1,u:'mg',max:2.5,p:[[1]],dose:'0.1 mg/kg (0.1 mL/kg)',note:'Only if there is no IV/IO access. Follow with 5 mL NS and 5 breaths.'},
+  {n:'Amiodarone',c:'150 mg/3 mL, 50 mg/mL',k:5,u:'mg',max:300,p:[[50]],dose:'5 mg/kg',note:'For VF/pulseless VT that does not respond to shocks. Can be repeated for up to 3 doses (15 mg/kg in total). With a pulse, give over 20–60 min diluted in D5W.'},
+  {n:'Lidocaine 2%',c:'20 mg/mL',k:1,u:'mg',max:100,p:[[20]],dose:'1 mg/kg',note:'Alternative to amiodarone for VF/pulseless VT.'},
+  {n:'Calcium gluconate 10%',c:'10 mL ampoule, 100 mg/mL',k:60,u:'mg',max:3000,p:[[100]],dose:'60 mg/kg (0.6 mL/kg)',note:'For hypocalcaemia, hyperkalaemia or calcium-channel-blocker overdose. Slow push in arrest, otherwise over 10–20 min. Do not mix in the same line as bicarbonate.'},
+  {n:'Magnesium sulphate 10%',c:'100 mg/mL',k:50,u:'mg',max:2000,p:[[100]],dose:'50 mg/kg (0.5 mL/kg)',note:'Torsades: push in arrest, give over 10–20 min if there is a pulse. Severe asthma: give over 20 min. Confirm the ampoule is 10%.'},
+  {n:'Sodium bicarbonate 4.2%',c:'Minijet, 0.5 mEq/mL',k:1,u:'mEq',max:50,p:[[0.5]],dose:'1 mEq/kg (2 mL/kg)',note:'The preferred strength for infants. Not routine. Use for hyperkalaemia, TCA overdose or prolonged arrest.'},
+  {n:'Sodium bicarbonate 8.4%',c:'Vial, 1 mEq/mL',k:1,u:'mEq',max:50,p:[[1]],dose:'1 mEq/kg (1 mL/kg)',note:'For older children. For infants use 4.2%, or dilute 8.4% 1:1 with sterile water.'}]},
+ {g:'Rhythm',items:[
+  {n:'Adenosine, 1st dose',c:'6 mg/2 mL vial, 3 mg/mL',k:0.1,u:'mg',max:6,p:[[3]],dose:'0.1 mg/kg',note:'For SVT. Give as a rapid push followed at once by a 5–10 mL NS flush, using two syringes on a stopcock.'},
+  {n:'Adenosine, 2nd dose',c:'3 mg/mL',k:0.2,u:'mg',max:12,p:[[3]],dose:'0.2 mg/kg',note:'If the first dose does not work.'},
+  {n:'Atropine',c:'Minijet or prefilled syringe 0.1 mg/mL; ampoule 0.5 mg/mL',k:0.02,u:'mg',min:0.1,max:0.5,p:[[0.1,'0.1 mg/mL'],[0.5,'0.5 mg/mL amp']],dose:'0.02 mg/kg (min 0.1 mg)',note:'For bradycardia from vagal tone or AV block. Can be repeated once. If perfusion is poor, give adrenaline first.'}]},
+ {g:'Other emergencies',items:[
+  {n:'Adrenaline, IM (anaphylaxis)',c:'1:1,000 ampoule, 1 mg/mL',k:0.01,u:'mg',max:0.5,p:[[1]],dose:'0.01 mg/kg (0.01 mL/kg)',note:'Into the anterolateral thigh. Repeat every 5–15 min if needed.'},
+  {id:'dex',n:'Dextrose 10% (hypoglycaemia)',c:'D10 bag, 0.1 g/mL',k:0.5,u:'g',max:25,p:[[0.1]],dose:'0.5 g/kg (5 mL/kg)',note:'No D10 to hand? Mix 1 mL of D50 with 4 mL of sterile water or NS to make 5 mL of D10. Recheck glucose after 15 min.'},
+  {n:'Naloxone',c:'400 microgram/mL, 0.4 mg/mL',k:0.1,u:'mg',max:2,p:[[0.4]],dose:'0.1 mg/kg',note:'For full reversal of an opioid overdose. For respiratory depression from a therapeutic opioid, start at 1–5 microgram/kg and titrate. Avoid in newborns of opioid-dependent mothers.'},
+  {n:'Hydrocortisone',c:'100 mg vial, 50 mg/mL once reconstituted with 2 mL',k:2,u:'mg',max:100,p:[[50]],dose:'2 mg/kg',note:'For adrenal crisis or catecholamine-resistant shock. Check the reconstitution volume for your product.'},
+  {n:'Furosemide',c:'20 mg/2 mL ampoule, 10 mg/mL',k:1,u:'mg',max:40,p:[[10]],dose:'1 mg/kg',note:'Give slowly IV over 1–2 min.'}]}];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fx=n=>{if(n>=100)return String(Math.round(n));if(n>=10)return String(+n.toFixed(1));if(n>=1)return String(+n.toFixed(2));return String(+n.toFixed(3))};
+const r05=x=>Math.round(x*2)/2;
+const sz=x=>x.toFixed(1);
+
+function wFromAge(m){
+  if(m<1)return 3.5;
+  if(m<12)return 0.5*m+4;
+  const y=m/12;
+  if(y<6)return 2*y+8;
+  return 3*y+7;
+}
+function ageFromW(w){
+  if(w<4)return 0;
+  if(w<10)return (w-4)/0.5;
+  if(w<18)return ((w-8)/2)*12;
+  if(w<43)return ((w-7)/3)*12;
+  return 14*12;
+}
+function ageTxt(m){
+  if(m<1)return 'newborn';
+  if(m<24)return Math.round(m)+' months';
+  const y=m/12;return (Math.round(y*2)/2)+' years';
+}
+function drawerFor(w){let i=DR.findIndex(d=>w<d.hi);if(i<0)i=DR.length-1;return i}
+function ett(m,w){
+  if(m<1&&w<5){
+    const u=w<1?2.5:w<2?3:w<3?3:3.5;
+    return {cuf:w>=3?3:null,unc:u,unct:w>=2&&w<3?'3.0–3.5':sz(u),depth:w+6,neo:true};
+  }
+  if(m<12)return {cuf:3,unc:3.5,unct:'3.5',depth:3*3};
+  if(m<24)return {cuf:3.5,unc:4,unct:'4.0',depth:3*3.5};
+  const y=m/12;
+  const c=Math.min(7,r05(y/4+3.5)),u=Math.min(7.5,r05(y/4+4));
+  return {cuf:c,unc:u,unct:sz(u),depth:Math.min(21,y/2+12)};
+}
+function lma(w){return w<5?'1':w<10?'1.5':w<20?'2':w<30?'2.5':w<50?'3':w<70?'4':'5'}
+function blade(m,w){
+  if(m<1&&w<2.5)return 'Miller 0';
+  if(m<12)return 'Miller 1';
+  if(m<24)return 'Miller 1–1.5';
+  if(m<96)return 'Miller 2 or Mac 2';
+  return 'Mac 3 or Miller 2';
+}
+function bag(w){return w<5?'Infant bag (about 240–500 mL)':w<30?'Paediatric bag (about 500–750 mL)':'Adult bag (1000 mL or more)'}
+
+const PRE=[['Newborn',null,0,'m'],['3 months',null,3,'m'],['6 months',null,6,'m'],['1 year',null,1,'y'],['2 years',null,2,'y'],['4 years',null,4,'y'],['6 years',null,6,'y'],['8 years',null,8,'y'],['10 years',null,10,'y']];
+$('presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];$('w').value='';$('age').value=p[2];$('unit').value=p[3];safe()});
+$('reset').addEventListener('click',()=>{$('w').value='';$('age').value='';safe()});
+['w','age','unit'].forEach(id=>['input','change','keyup'].forEach(ev=>$(id).addEventListener(ev,safe)));
+$('f').addEventListener('submit',e=>e.preventDefault());
+
+$('tape').innerHTML=DR.map(d=>`<div class="seg" style="background:${d.bg};color:${d.ink}">${d.n}<em>${d.r}</em></div>`).join('')+'<div class="mark" id="mark"></div>';
+
+function safe(){try{calc()}catch(e){$('err').textContent='Something went wrong: '+e.message}}
+const num=s=>{s=String(s).trim().replace(',','.');return s===''?NaN:Number(s)};
+function calc(){
+  const wv=num($('w').value),av=num($('age').value),unit=$('unit').value;
+  const hasW=isFinite(wv)&&wv>0,hasA=isFinite(av)&&av>=0;
+  if($('w').value.trim()&&!isFinite(wv)){$('err').textContent='Weight must be a number, e.g. 12.5';blank();return}
+  const err=$('err');err.textContent='';
+  const ageM=hasA?(unit==='y'?av*12:av):null;
+  if(!hasW&&!hasA){blank();return}
+  if(hasW&&(wv<0.4||wv>150)){err.textContent='Weight must be between 0.4 and 150 kg.';blank();return}
+  if(hasA&&ageM>18*12){err.textContent='Age must be 18 years or under.';blank();return}
+  const w=hasW?wv:wFromAge(ageM);
+  const m=hasA?ageM:ageFromW(w);
+  const notes=[];
+  if(!hasW)notes.push(`The weight of ${fx(w)} kg is estimated from age (APLS). Weigh the child or use the tape as soon as you can.`);
+  if(!hasW&&ageM>144)notes.push('Weight estimates are unreliable over 12 years.');
+  if(hasW&&hasA){const e=wFromAge(ageM);if(Math.abs(w-e)/e>0.3)notes.push(`This weight differs from the typical ${fx(e)} kg for this age by more than 30%. Recheck it.`)}
+  if(!hasA)notes.push(`Age is estimated from weight (about ${ageTxt(m)}) for the tube formulas.`);
+  const di=drawerFor(w),d=DR[di],t=ett(m,w);
+  document.documentElement.style.setProperty('--zone',d.bg);document.documentElement.style.setProperty('--zink',d.ink);
+
+  const frac=Math.max(0,Math.min(1,(w-(di?d.lo:0.5))/(d.hi-(di?d.lo:0.5))));
+  const mk=$('mark');mk.style.left=((di+frac)/DR.length*100)+'%';mk.textContent=fx(w)+' kg';mk.hidden=false;
+
+  $('bar').innerHTML=`<span>${fx(w)} kg${hasW?'':' (est.)'}</span><span>${esc(d.n)} drawer</span><span>ETT ${t.cuf?sz(t.cuf)+' cuffed':t.unct+' uncuffed'}</span><span>Adrenaline ${fx(Math.min(1,0.01*w))} mg = ${fx(Math.min(1,0.01*w)/0.1)} mL</span>`;
+
+  $('card').innerHTML=`<div><div class="zn">${esc(d.n)} drawer, ${esc(d.r)}</div></div>
+   <div class="big">${fx(w)} <small>kg${hasW?' measured':' estimated'} · ${ageTxt(m)}${hasA?'':' (est.)'}</small></div>
+   <div class="kv">
+    <div><b>${t.cuf?sz(t.cuf):'—'}</b><span>ETT cuffed</span></div>
+    <div><b>${t.unct}</b><span>ETT uncuffed</span></div>
+    <div><b>${fx(t.depth)} cm</b><span>ETT depth at lip</span></div>
+    <div><b>Size ${lma(w)}</b><span>LMA</span></div>
+    <div><b>${Math.round(Math.min(2*w,200))} J</b><span>First shock (2 J/kg)</span></div>
+    <div><b>${Math.round(Math.min(20*w,1000))} mL</b><span>Fluid bolus (20 mL/kg)</span></div>
+   </div>${notes.length?`<div class="note">${notes.map(esc).join('<br>')}</div>`:''}`;
+
+  $('drugsub').textContent=`Worked out for ${fx(w)} kg. Doses are capped at the adult maximum.`;
+  $('drugs').tBodies[0].innerHTML=DRUGS.map(g=>`<tr class="grp"><td colspan="5">${g.g}</td></tr>`+g.items.map(x=>{
+    let k=x.k,dose=x.dose;
+    if(x.id==='dex'&&m<1){k=0.2;dose='0.2 g/kg (2 mL/kg) for newborns'}
+    let v=k*w,tags='';
+    if(x.min&&v<x.min){v=x.min;tags+='<span class="tag">min dose</span>'}
+    if(v>=x.max){v=x.max;tags+='<span class="tag">max dose</span>'}
+    const vols=x.p.map(p=>{const ml=v/p[0];return `${fx(ml)} mL${p[1]?` <span class="t">of ${p[1]}</span>`:''}${ml<0.1?'<span class="tag">tiny volume: use 1 mL syringe</span>':''}`}).join('<br>');
+    return `<tr><td class="d" data-l="Drug"><b>${x.n}</b><span class="c">${x.c}</span></td><td data-l="Dose">${dose}<span class="c">max ${fx(x.max)} ${x.u}</span></td><td class="n" data-l="Give">${fx(v)} ${x.u}${tags}</td><td class="n" data-l="Draw up">${vols}</td><td class="d" data-l="Notes"><span class="t">${x.note}</span></td></tr>`}).join('')).join('');
+
+  const inDr=s=>DR.filter(z=>z.cuf.includes(s)).map(z=>z.n);
+  let cufCell='—';
+  if(t.cuf){const hit=d.cuf.includes(t.cuf);cufCell=hit?`${d.cuf.map(sz).join(', ')} <span class="tag ok">${sz(t.cuf)} is here</span>`:`${d.cuf.map(sz).join(', ')} <span class="tag">${sz(t.cuf)} is not here</span><span class="c">${inDr(t.cuf).length?'Found in the '+inDr(t.cuf).join(', ')+' drawer'+(inDr(t.cuf).length>1?'s':''):'Not on any drawer checklist, so use main stock'}</span>`}
+  const uncCell=d.unc.length?d.unc.map(sz).join(', ')+(d.unc.includes(t.unc)?' <span class="tag ok">match</span>':''):'None in this drawer';
+  const su=Math.round((t.cuf||t.unc)*2);
+  $('eqsub').textContent=`Calculated sizes next to what the ${d.n} drawer holds on your checklist. Have a tube 0.5 mm smaller and 0.5 mm larger ready.`;
+  $('eqh').textContent=`In the ${d.n} drawer`;
+  const E=[
+   ['ETT, cuffed (ID mm)',t.cuf?`${sz(t.cuf)} <span class="c">plus ${sz(t.cuf-0.5)} and ${sz(t.cuf+0.5)} ready</span>`:'Uncuffed is preferred under 3 kg',cufCell],
+   ['ETT, uncuffed (ID mm)',t.unct,uncCell],
+   ['ETT depth at lip',`${fx(t.depth)} cm${t.neo?' <span class="c">weight + 6 cm</span>':''}`,'—'],
+   ['Laryngoscope blade',blade(m,w),'<span class="c">Not on the checklist</span>'],
+   ['LMA / supraglottic airway',`Size ${lma(w)}`,'<span class="c">Not on the checklist</span>'],
+   ['Oral airway','Measure from the incisors to the angle of the jaw',d.oa],
+   ['Suction catheter',`${su} Fr <span class="c">2 × ETT ID</span>`,d.su],
+   ['NG tube','About 2 × ETT ID',d.ng],
+   ['IV cannula','Largest that fits',d.iv],
+   ['Bag-valve-mask',bag(w),'<span class="c">Side drawer 2: resuscitation masks 1, 2, 3</span>'],
+   ['Defibrillator pads',w<25?'Paediatric pads (under 25 kg). Place them front and back if they would touch':'Adult pads','Side drawer 3: paediatric and adult pads']];
+  $('eq').tBodies[0].innerHTML=E.map(r=>`<tr><td data-l="Item"><b>${r[0]}</b></td><td data-l="Calculated">${r[1]}</td><td data-l="${esc(d.n)} drawer">${r[2]}</td></tr>`).join('');
+
+  const J=f=>Math.round(Math.min(f*w,200))+' J';
+  $('defib').innerHTML=[['1st shock (2 J/kg)',J(2)],['2nd shock (4 J/kg)',J(4)],['Later shocks (4–10 J/kg)',`${J(4)} – ${J(10)}`],['Synchronised cardioversion (0.5–1 J/kg)',`${J(0.5)} – ${J(1)}`],['Cardioversion repeat (2 J/kg)',J(2)]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Shocks are capped at 200 J biphasic, the adult dose.</span></li>';
+
+  const mh=w<=10?4*w:w<=20?40+2*(w-10):60+(w-20);
+  $('fluids').innerHTML=[['Bolus, 10 mL/kg (newborns, cardiac disease)',Math.round(Math.min(10*w,1000))+' mL'],['Bolus, 20 mL/kg (NS or Ringer’s lactate)',Math.round(Math.min(20*w,1000))+' mL'],['Maintenance (4-2-1)',`${fx(mh)} mL/h`],['Maintenance per 24 h',Math.round(mh*24)+' mL'],['Glucose (D10)',`${fx(Math.min((m<1?2:5)*w,250))} mL`]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Give each bolus over 5–20 min, then reassess for fluid overload. Isotonic fluid with dextrose is preferred for maintenance.</span></li>';
+}
+function blank(){
+  ['card','bar'].forEach(i=>$(i).innerHTML='');
+  $('card').innerHTML='<div class="zn">Enter a weight or an age to see doses.</div>';
+  $('mark').hidden=true;$('drugs').tBodies[0].innerHTML='';$('eq').tBodies[0].innerHTML='';$('defib').innerHTML='';$('fluids').innerHTML='';
+  document.documentElement.style.setProperty('--zone','var(--panel)');document.documentElement.style.setProperty('--zink','var(--ink)');
+}
+safe();
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+
+</body></html>

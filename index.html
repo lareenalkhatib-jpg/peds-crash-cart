@@ -169,18 +169,18 @@ summary{cursor:pointer;font-weight:700}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="alert"><b>Check every dose before you give it.</b> These are standard AHA PALS 2020 doses, capped at adult maximums. Check each dose against your hospital protocol and with a second clinician. For newborn resuscitation in the delivery room, follow NRP. Weight estimated from age is only approximate, so use a measured weight or a length-based tape when you can.</div>
+  <div class="alert"><b>Check every dose before you give it.</b> These are standard doses from the 2025 AHA/AAP Pediatric Advanced Life Support (PALS) guidelines, capped at adult maximums. Check each dose against your hospital protocol and with a second clinician. For newborn resuscitation in the delivery room, follow NRP. Weight estimated from age is only approximate, so use a measured weight or a length-based tape when you can.</div>
 
   <div class="tape" id="tape" aria-label="Crash cart colour drawers by weight"></div>
   <p class="small" style="margin-top:8px">The drawer bands come from your checklist. Weights that fall between two listed bands (for example 8.5 kg) use the smaller drawer. 50 kg goes to Green.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <p class="small" style="margin:0 0 10px">App version 6 · 1 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 7 · 1 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
-    <li>ETT (AHA PALS 2020): cuffed size = age/4 + 3.5 and uncuffed = age/4 + 4 from 2 years; under 1 year cuffed 3.0 and uncuffed 3.5; 1–2 years cuffed 3.5 and uncuffed 4.0. Newborns by weight: under 1 kg 2.5, 1–2 kg 3.0, 2–3 kg 3.0–3.5, over 3 kg 3.5. Depth at the lip is 3 × ID, (age/2) + 12 cm from 2 years, and weight + 6 cm for newborns. Always confirm with ETCO2, a clinical exam and a chest X-ray.</li>
+    <li>ETT (AHA/AAP PALS 2025): cuffed size = age/4 + 3.5 and uncuffed = age/4 + 4 from 2 years; under 1 year cuffed 3.0 and uncuffed 3.5; 1–2 years cuffed 3.5 and uncuffed 4.0. Newborns by weight: under 1 kg 2.5, 1–2 kg 3.0, 2–3 kg 3.0–3.5, over 3 kg 3.5. Depth at the lip is 3 × ID, (age/2) + 12 cm from 2 years, and weight + 6 cm for newborns. Always confirm with ETCO2, a clinical exam and a chest X-ray.</li>
     <li>LMA by weight: under 5 kg size 1, 5–10 kg 1.5, 10–20 kg 2, 20–30 kg 2.5, 30–50 kg 3, 50–70 kg 4, over 70 kg 5.</li>
     <li>Suction catheter is about 2 × ETT ID in Fr. Maintenance fluid uses Holliday–Segar (4-2-1 mL/kg/h).</li>
     <li>The drug concentrations are the presentations listed on the medication drawer of the Peds Crash Cart Monthly sheet. If your stock changes, the volumes on this page will be wrong.</li>
@@ -200,7 +200,7 @@ const DR=[
 
 const DRUGS=[
  {g:'Cardiac arrest',items:[
-  {n:'Adrenaline (epinephrine), IV/IO',c:'1:10,000 minijet, 0.1 mg/mL',k:0.01,u:'mg',max:1,p:[[0.1]],dose:'0.01 mg/kg (0.1 mL/kg)',note:'Every 3–5 min. Flush with NS after each dose.'},
+  {n:'Adrenaline (epinephrine), IV/IO',c:'1:10,000 minijet, 0.1 mg/mL',k:0.01,u:'mg',max:1,p:[[0.1]],dose:'0.01 mg/kg (0.1 mL/kg)',note:'Every 3–5 min. Flush with NS after each dose. Non-shockable rhythm (asystole/PEA): give the first dose as early as possible.'},
   {n:'Adrenaline, via ETT',c:'1:1,000 ampoule, 1 mg/mL',k:0.1,u:'mg',max:2.5,p:[[1]],dose:'0.1 mg/kg (0.1 mL/kg)',note:'Only if there is no IV/IO access. Follow with 5 mL NS and 5 breaths.'},
   {n:'Amiodarone',c:'150 mg/3 mL, 50 mg/mL',k:5,u:'mg',max:300,p:[[50]],dose:'5 mg/kg',note:'For VF/pulseless VT that does not respond to shocks. Can be repeated for up to 3 doses (15 mg/kg in total). With a pulse, give over 20–60 min diluted in D5W.'},
   {n:'Lidocaine 2%',c:'20 mg/mL',k:1,u:'mg',max:100,p:[[20]],dose:'1 mg/kg',note:'Alternative to amiodarone for VF/pulseless VT.'},
@@ -211,7 +211,7 @@ const DRUGS=[
  {g:'Rhythm',items:[
   {n:'Adenosine, 1st dose',c:'6 mg/2 mL vial, 3 mg/mL',k:0.1,u:'mg',max:6,p:[[3]],dose:'0.1 mg/kg',note:'For SVT. Give as a rapid push followed at once by a 5–10 mL NS flush, using two syringes on a stopcock.'},
   {n:'Adenosine, 2nd dose',c:'3 mg/mL',k:0.2,u:'mg',max:12,p:[[3]],dose:'0.2 mg/kg',note:'If the first dose does not work.'},
-  {n:'Atropine',c:'Minijet or prefilled syringe 0.1 mg/mL; ampoule 0.5 mg/mL',k:0.02,u:'mg',min:0.1,max:0.5,p:[[0.1,'0.1 mg/mL'],[0.5,'0.5 mg/mL amp']],dose:'0.02 mg/kg (min 0.1 mg)',note:'For bradycardia from vagal tone or AV block. Can be repeated once. If perfusion is poor, give adrenaline first.'}]},
+  {n:'Atropine',c:'Minijet or prefilled syringe 0.1 mg/mL; ampoule 0.5 mg/mL',k:0.02,u:'mg',min:0.1,max:0.5,p:[[0.1,'0.1 mg/mL'],[0.5,'0.5 mg/mL amp']],dose:'0.02 mg/kg (min 0.1 mg)',note:'For bradycardia from vagal tone or AV block. Can be repeated once. If perfusion is poor, give adrenaline first. Max single dose shown is the child dose (0.5 mg); adolescents may receive up to 1 mg per local protocol.'}]},
  {g:'Other emergencies',items:[
   {n:'Adrenaline, IM (anaphylaxis)',c:'1:1,000 ampoule, 1 mg/mL',k:0.01,u:'mg',max:0.5,p:[[1]],dose:'0.01 mg/kg (0.01 mL/kg)',note:'Into the anterolateral thigh. Repeat every 5–15 min if needed.'},
   {id:'dex',n:'Dextrose 10% (hypoglycaemia)',c:'D10 bag, 0.1 g/mL',k:0.5,u:'g',max:25,p:[[0.1]],dose:'0.5 g/kg (5 mL/kg)',note:'No D10 to hand? Mix 1 mL of D50 with 4 mL of sterile water or NS to make 5 mL of D10. Recheck glucose after 15 min.'},

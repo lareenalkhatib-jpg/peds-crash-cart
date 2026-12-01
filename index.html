@@ -54,8 +54,10 @@ select{width:auto;flex:none;min-width:7.5em}
 .chips button:hover,.btn:hover{border-color:var(--ink)}
 .err{color:var(--warn);font-weight:600;font-size:14px;margin-top:6px}
 .card{background:var(--zone);color:var(--zink);border-radius:12px;padding:20px;border:1px solid rgba(0,0,0,.18);display:grid;gap:14px}
-.card .big{font-size:clamp(44px,6vw,64px);font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap}
-.card .big small{font-size:22px;font-weight:600}
+.card .big{font-size:clamp(44px,6vw,64px);font-weight:700;line-height:1;letter-spacing:-.02em}
+.card .big small{font-size:20px;font-weight:600;letter-spacing:0}
+@media(max-width:600px){.card .big small{display:block;margin-top:8px}.card{padding:16px}.panel{padding:14px}}
+html,body{overflow-x:hidden;max-width:100%}
 .card .zn{font-size:20px;font-weight:700}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
 .kv div{background:rgba(255,255,255,.22);border-radius:8px;padding:8px 10px}
@@ -77,6 +79,8 @@ td .c{display:block;color:var(--mute);font-size:13px}
 td .t{font-size:13px;color:var(--mute)}
 .grp td{background:var(--panel);font-weight:700;font-size:14px;padding:6px 10px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:4px;vertical-align:2px;background:var(--warnbg);color:var(--warn)}
+.v{display:block;white-space:nowrap}
+.val .tag{margin-left:0}
 .tag.ok{background:var(--okbg);color:var(--ok)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .list{margin:0;padding:0;list-style:none}
@@ -86,7 +90,7 @@ details{border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:700}
 .small{font-size:14px;color:var(--mute)}
 @media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.seg{font-size:11px;padding:8px 1px}.seg em{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 2px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:600;flex:none}.stack td.d{display:block}.stack td.d::before{content:none}.grp td{display:block}.grp td::before{content:none}}
+@media(max-width:600px){table.stack,.stack tbody{display:block;width:100%}.stack td>*{min-width:0}.tag{white-space:normal}.seg{font-size:11px;padding:8px 1px}.seg em{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 2px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:600;flex:none}.stack td:not(.d){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.stack .val{text-align:right;min-width:0}.stack td.n{white-space:normal}.stack td .c{display:block}.stack td.d{display:block}.stack td.d::before{content:none}.grp td{display:block}.grp td::before{content:none}}
 @media(prefers-reduced-motion:reduce){.mark{transition:none}}
 </style>
 </head><body>
@@ -266,7 +270,7 @@ function calc(){
   document.documentElement.style.setProperty('--zone',d.bg);document.documentElement.style.setProperty('--zink',d.ink);
 
   const frac=Math.max(0,Math.min(1,(w-(di?d.lo:0.5))/(d.hi-(di?d.lo:0.5))));
-  const mk=$('mark');mk.style.left=((di+frac)/DR.length*100)+'%';mk.textContent=fx(w)+' kg';mk.hidden=false;
+  const mk=$('mark');mk.style.left=Math.max(7,Math.min(93,(di+frac)/DR.length*100))+'%';mk.textContent=fx(w)+' kg';mk.hidden=false;
 
   $('bar').innerHTML=`<span>${fx(w)} kg${hasW?'':' (est.)'}</span><span>${esc(d.n)} drawer</span><span>ETT ${t.cuf?sz(t.cuf)+' cuffed':t.unct+' uncuffed'}</span><span>Adrenaline ${fx(Math.min(1,0.01*w))} mg = ${fx(Math.min(1,0.01*w)/0.1)} mL</span>`;
 
@@ -288,8 +292,8 @@ function calc(){
     let v=k*w,tags='';
     if(x.min&&v<x.min){v=x.min;tags+='<span class="tag">min dose</span>'}
     if(v>=x.max){v=x.max;tags+='<span class="tag">max dose</span>'}
-    const vols=x.p.map(p=>{const ml=v/p[0];return `${fx(ml)} mL${p[1]?` <span class="t">of ${p[1]}</span>`:''}${ml<0.1?'<span class="tag">tiny volume: use 1 mL syringe</span>':''}`}).join('<br>');
-    return `<tr><td class="d" data-l="Drug"><b>${x.n}</b><span class="c">${x.c}</span></td><td data-l="Dose">${dose}<span class="c">max ${fx(x.max)} ${x.u}</span></td><td class="n" data-l="Give">${fx(v)} ${x.u}${tags}</td><td class="n" data-l="Draw up">${vols}</td><td class="d" data-l="Notes"><span class="t">${x.note}</span></td></tr>`}).join('')).join('');
+    const vols=x.p.map(p=>{const ml=v/p[0];return `<span class="v">${fx(ml)} mL${p[1]?` <span class="t">of ${p[1]}</span>`:''}</span>${ml<0.1?'<span class="tag">tiny volume: use 1 mL syringe</span>':''}`}).join('');
+    return `<tr><td class="d" data-l="Drug"><b>${x.n}</b><span class="c">${x.c}</span></td><td data-l="Dose"><span class="val">${dose}<span class="c">max ${fx(x.max)} ${x.u}</span></span></td><td class="n" data-l="Give"><span class="val">${fx(v)} ${x.u}${tags?"<br>"+tags:""}</span></td><td class="n" data-l="Draw up"><span class="val">${vols}</span></td><td class="d" data-l="Notes"><span class="t">${x.note}</span></td></tr>`}).join('')).join('');
 
   const inDr=s=>DR.filter(z=>z.cuf.includes(s)).map(z=>z.n);
   let cufCell='—';
@@ -310,7 +314,7 @@ function calc(){
    ['IV cannula','Largest that fits',d.iv],
    ['Bag-valve-mask',bag(w),'<span class="c">Side drawer 2: resuscitation masks 1, 2, 3</span>'],
    ['Defibrillator pads',w<25?'Paediatric pads (under 25 kg). Place them front and back if they would touch':'Adult pads','Side drawer 3: paediatric and adult pads']];
-  $('eq').tBodies[0].innerHTML=E.map(r=>`<tr><td data-l="Item"><b>${r[0]}</b></td><td data-l="Calculated">${r[1]}</td><td data-l="${esc(d.n)} drawer">${r[2]}</td></tr>`).join('');
+  $('eq').tBodies[0].innerHTML=E.map(r=>`<tr><td class="d" data-l="Item"><b>${r[0]}</b></td><td data-l="Calculated"><span class="val">${r[1]}</span></td><td data-l="${esc(d.n)} drawer"><span class="val">${r[2]}</span></td></tr>`).join('');
 
   const J=f=>Math.round(Math.min(f*w,200))+' J';
   $('defib').innerHTML=[['1st shock (2 J/kg)',J(2)],['2nd shock (4 J/kg)',J(4)],['Later shocks (4–10 J/kg)',`${J(4)} – ${J(10)}`],['Synchronised cardioversion (0.5–1 J/kg)',`${J(0.5)} – ${J(1)}`],['Cardioversion repeat (2 J/kg)',J(2)]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Shocks are capped at 200 J biphasic, the adult dose.</span></li>';

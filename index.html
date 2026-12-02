@@ -83,7 +83,7 @@ td .t{font-size:13px;color:var(--mute)}
 .v{display:block;white-space:nowrap}
 .val .tag{margin-left:0}
 .tag.ok{background:var(--okbg);color:var(--ok)}
-.tabs{display:grid;grid-template-columns:1.5fr 1fr 1fr .9fr;gap:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bh,0px));z-index:9;background:var(--bg);padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:1.55fr 1fr .7fr 1fr .9fr;gap:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bh,0px));z-index:9;background:var(--bg);padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .tabs button{font:inherit;font-size:15px;font-weight:600;line-height:1.2;min-height:48px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--zone);color:var(--zink);border-color:rgba(0,0,0,.25)}
 .tabs .sm{display:none}
@@ -91,7 +91,39 @@ td .t{font-size:13px;color:var(--mute)}
 .search input{padding-right:48px}
 .search button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer}
 .empty{font-weight:600;padding:16px 0;margin:0}
-@media(max-width:600px){.tabs button{font-size:13.5px;padding:6px 2px}.tabs .lg{display:none}.tabs .sm{display:inline}}
+@media(max-width:600px){.tabs button{font-size:13px;padding:6px 1px}.tabs .lg{display:none}.tabs .sm{display:inline}}
+.io-needle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:16px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;background:var(--panel)}
+.chip{display:inline-flex;align-items:center;gap:10px;font-size:24px;font-weight:700;line-height:1.15}
+.hub{width:30px;height:30px;border-radius:7px;flex:none;border:2px solid rgba(0,0,0,.25)}
+.io-needle p{margin:8px 0 0;font-size:15px}
+.io-warn{border:1px solid var(--warn);background:var(--warnbg);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:15px}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-bottom:18px}
+.site{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:14px;align-items:start}
+.site h3{margin:0 0 4px;font-size:19px;line-height:1.2}
+.site ol{margin:6px 0 0;padding-left:20px;font-size:15px}
+.site li{margin-bottom:4px}
+.rank{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--panel);border:1px solid var(--line);margin-bottom:6px}
+.rank.first{background:var(--okbg);color:var(--ok);border-color:transparent}
+.site .ndl{font-size:14px;font-weight:600;margin-top:6px}
+.fig-io svg{width:100%;height:auto;display:block}
+.fig-io{background:var(--figbg);border-radius:10px;border:1px solid var(--line)}
+:root{--figbg:#fbfaf8;--skin:#f3d9c4;--skinline:#b98d6e;--bonef:#efe7da;--bone:#9c8a73;--lmk:#d9c6ab;--tg:#d6336c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--figbg:#181b1e;--skin:#6b5143;--skinline:#a07d66;--bonef:#4a4239;--bone:#b7a58c;--lmk:#6e604f}}
+:root[data-theme=dark]{--figbg:#181b1e;--skin:#6b5143;--skinline:#a07d66;--bonef:#4a4239;--bone:#b7a58c;--lmk:#6e604f}
+.fig-io .sk{fill:var(--skin);stroke:var(--skinline);stroke-width:1.5}
+.fig-io .bn{fill:var(--bonef);stroke:var(--bone);stroke-width:1.5;stroke-dasharray:4 3}
+.fig-io .lm{fill:var(--lmk);stroke:var(--bone);stroke-width:1.5}
+.fig-io .tg{fill:var(--tg);stroke:#fff;stroke-width:2}
+.fig-io .ring{fill:none;stroke:var(--tg);stroke-width:2}
+.fig-io .ar{stroke:var(--tg);stroke-width:3;fill:none}
+.fig-io .ms{stroke:var(--ink);stroke-width:1.5;fill:none}
+.fig-io text{font:600 12px -apple-system,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--figbg);stroke-width:3px}
+.fig-io text.t{fill:var(--tg)}
+.fig-io text.m{font-weight:500;fill:var(--mute)}
+.after{margin:0;padding-left:20px;font-size:15px}
+.after li{margin-bottom:6px}
+.io h3.sec{font-size:19px;margin:6px 0 8px}
+@media(max-width:600px){.io-needle{grid-template-columns:minmax(0,1fr)}.site{grid-template-columns:minmax(0,1fr)}.site .fig-io{max-width:300px;width:100%;justify-self:center}.chip{font-size:21px}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .list{margin:0;padding:0;list-style:none}
 .list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
@@ -143,6 +175,7 @@ summary{cursor:pointer;font-weight:700}
   <div class="tabs" role="tablist" id="tabs">
     <button type="button" role="tab" data-t="drugs" aria-selected="true">Emergency drugs</button>
     <button type="button" role="tab" data-t="air" aria-selected="false">Airway</button>
+    <button type="button" role="tab" data-t="io" aria-selected="false">IO</button>
     <button type="button" role="tab" data-t="fluid" aria-selected="false">Fluid<span class="lg"> resuscitation</span><span class="sm">s</span></button>
     <button type="button" role="tab" data-t="defib" aria-selected="false">Defib</button>
   </div>
@@ -153,6 +186,8 @@ summary{cursor:pointer;font-weight:700}
     <p class="empty" id="noq" hidden></p>
     <div class="scroll"><table class="stack" id="drugs"><thead><tr><th>Drug and concentration</th><th>Dose</th><th>Give</th><th>Draw up</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
   </div>
+
+  <div class="pane" id="p-io" role="tabpanel" hidden><div id="ioBox"></div></div>
 
   <div class="pane" id="p-air" role="tabpanel" hidden>
     <p class="sub" id="eqsub"></p>
@@ -176,7 +211,7 @@ summary{cursor:pointer;font-weight:700}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <p class="small" style="margin:0 0 10px">App version 8 · 1 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 9 · 1 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -269,6 +304,108 @@ function io(w){
   if(w<40)return ['<b>Pink 15 mm, 15 G</b><span class="c">Labelled 3–39 kg. Use <b>Blue 25 mm</b> instead if the tissue is thick: push the needle through the skin to the bone and check that at least one black 5 mm line still shows above the skin.</span>','Pink 15 mm (3–39 kg)<br>Blue 25 mm (3 kg +)'];
   return ['<b>Blue 25 mm or Yellow 45 mm, 15 G</b><span class="c"><b>Yellow 45 mm</b> (labelled 40 kg +) for the proximal humerus or thick tissue. <b>Blue 25 mm</b> (3 kg +) at the tibia if at least one black 5 mm line shows above the skin once the needle touches bone.</span>','Blue 25 mm (3 kg +)<br>Yellow 45 mm (40 kg +)'];
 }
+
+const MARK='<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--tg)"/></marker>';
+const FIG={
+ knee:(target)=>`<svg viewBox="0 0 240 290" role="img" aria-label="Right knee, front view"><defs>${MARK}</defs>
+  <text x="120" y="14" text-anchor="middle" class="m">Right leg, front view</text>
+  <path class="sk" d="M58,22 C60,70 64,104 68,128 C70,148 75,158 79,172 C83,212 87,252 89,290 L151,290 C153,252 157,212 161,172 C165,158 170,148 172,128 C176,104 180,70 182,22 Z"/>
+  <path class="bn" d="M107,22 L107,86 C99,96 88,101 88,116 C88,129 100,133 121,133 C142,133 154,129 154,116 C154,101 143,96 135,86 L135,22 Z"/>
+  <path class="bn" d="M90,144 C90,137 152,137 152,144 C152,162 141,177 137,197 L135,290 L107,290 L105,197 C101,177 90,162 90,144 Z"/>
+  <ellipse class="lm" cx="121" cy="112" rx="16" ry="20"/>
+  <ellipse class="lm" cx="121" cy="162" rx="8" ry="6"/>
+  <text x="6" y="108" class="m">Patella</text>
+  <path class="ms" d="M26,112 L103,112"/>
+  ${target==='pt'?`<path class="ms" d="M26,163 L111,163"/><text x="6" y="158" class="m">Tibial</text><text x="6" y="174" class="m">tuberosity</text>
+   <circle class="ring" cx="141" cy="163" r="12"/><circle class="tg" cx="141" cy="163" r="6"/>
+   <path class="ms" d="M129,178 L153,178 M129,174 L129,182 M153,174 L153,182"/><text x="141" y="196" text-anchor="middle" class="m">1 finger</text>
+   <text x="186" y="160" class="t">Insert</text><text x="186" y="174" class="t">here</text>`:''}
+  ${target==='df'?`<circle class="ring" cx="137" cy="80" r="12"/><circle class="tg" cx="137" cy="80" r="6"/>
+   <path class="ms" d="M162,80 L162,92 M158,92 L166,92 M158,80 L166,80"/><text x="170" y="91" class="m">≤1 cm</text>
+   <text x="186" y="62" class="t">Insert</text><text x="186" y="76" class="t">here</text>
+   <path class="ms" d="M121,58 L121,66 M121,62 L137,62 M137,58 L137,66"/><text x="129" y="52" text-anchor="middle" class="m">1–2 cm</text>`:''}
+  <text x="70" y="282" text-anchor="middle" class="m">Lateral</text><text x="172" y="282" text-anchor="middle" class="m">Medial</text>
+ </svg>`,
+ ankle:()=>`<svg viewBox="0 0 240 290" role="img" aria-label="Right ankle, inner side view"><defs>${MARK}</defs>
+  <text x="120" y="14" text-anchor="middle" class="m">Right ankle, inner side</text>
+  <path class="sk" d="M84,22 L150,22 C150,96 152,160 156,198 C172,212 204,218 224,228 C233,232 233,252 222,256 L96,258 C80,258 72,246 74,230 C76,206 80,160 84,22 Z"/>
+  <path class="bn" d="M108,22 L144,22 L146,184 C146,202 134,214 118,214 C104,214 98,202 104,190 L108,172 Z"/>
+  <ellipse class="lm" cx="118" cy="204" rx="15" ry="12"/>
+  <path class="ms" d="M72,222 L104,210"/><text x="8" y="224" class="m">Medial</text><text x="8" y="238" class="m">malleolus</text>
+  <circle class="ring" cx="126" cy="172" r="12"/><circle class="tg" cx="126" cy="172" r="6"/>
+  <path class="ms" d="M160,172 L160,204 M156,172 L164,172 M156,204 L164,204"/><text x="168" y="184" class="m">1–2 cm</text><text x="168" y="198" class="m">(1 finger)</text>
+  <text x="168" y="150" class="t">Insert here,</text><text x="168" y="164" class="t">flat of tibia</text>
+  <path class="ms" d="M196,272 L228,272" marker-end="url(#ah)" style="stroke:var(--mute)"/><text x="150" y="276" class="m">toes</text>
+ </svg>`,
+ shoulder:()=>`<svg viewBox="0 0 240 290" role="img" aria-label="Right shoulder, front view"><defs>${MARK}</defs>
+  <text x="120" y="14" text-anchor="middle" class="m">Right shoulder, front view</text>
+  <path class="sk" d="M240,34 C190,32 142,32 112,42 C74,54 52,84 50,126 L52,290 L240,290 Z"/>
+  <path class="ms" d="M124,156 L122,290" style="stroke:var(--skinline)"/>
+  <path class="bn" d="M232,78 C200,68 162,64 132,68" style="stroke-dasharray:none;fill:none;stroke-width:7;stroke:var(--lmk)"/>
+  <text x="196" y="94" class="m">Clavicle</text>
+  <circle class="bn" cx="100" cy="96" r="30"/>
+  <path class="bn" d="M80,116 L86,290 L114,290 L120,118 Z"/>
+  <ellipse class="lm" cx="79" cy="104" rx="12" ry="15"/>
+  <path class="ms" d="M66,104 L30,128"/><text x="4" y="142" class="m">Greater</text><text x="4" y="156" class="m">tubercle</text>
+  <path class="ar" d="M34,52 L70,92" marker-end="url(#ah)"/>
+  <circle class="ring" cx="79" cy="102" r="12"/><circle class="tg" cx="79" cy="102" r="6"/>
+  <text x="4" y="30" class="t">45°, aim toward</text><text x="4" y="44" class="t">the opposite hip</text>
+  <text x="138" y="200" class="m">Hand on belly,</text><text x="138" y="214" class="m">elbow at side</text>
+ </svg>`,
+ needle:(hub)=>`<svg viewBox="0 0 240 150" role="img" aria-label="Needle depth check">
+  <rect x="0" y="62" width="240" height="40" class="sk"/>
+  <rect x="0" y="102" width="240" height="48" class="bn" style="stroke-dasharray:none"/>
+  <text x="8" y="86" class="m">Skin and tissue</text><text x="8" y="132" class="m">Bone</text>
+  <rect x="104" y="8" width="32" height="22" rx="4" fill="${hub}" stroke="rgba(0,0,0,.35)"/>
+  <rect x="117" y="30" width="6" height="84" fill="#8f99a3"/>
+  <rect x="116" y="42" width="8" height="4" fill="#111"/>
+  <path class="ms" d="M128,44 L144,36"/><text x="146" y="26" class="m">5 mm black</text><text x="146" y="40" class="m">line visible</text>
+ </svg>`
+};
+
+const HUB={pink:'#e8679b',blue:'#2f7fd1',yellow:'#f5d63d'};
+function ioNeedle(w){
+  if(w<40)return {c:'pink',name:'Pink 15 mm, 15 G',label:'Labelled 3–39 kg',alt:'If the tissue is thick (the black 5 mm line is not visible when the needle touches bone), use <b>Blue 25 mm</b> (labelled 3 kg +).'};
+  return {c:'blue',name:'Blue 25 mm, 15 G',label:'Labelled 3 kg +, at the tibia or femur',alt:'Use <b>Yellow 45 mm</b> (labelled 40 kg +) for the proximal humerus, or wherever the tissue is thick.'};
+}
+function renderIO(w,m){
+  const box=$('ioBox');
+  if(w<3){box.innerHTML=`<div class="io-warn"><b>Under 3 kg: none of your EZ-IO kits (pink 15 mm, blue 25 mm, yellow 45 mm) is labelled for this weight.</b><br>Follow your neonatal resuscitation protocol, for example an umbilical venous catheter. If your protocol allows IO in an emergency, the proximal tibia is the usual site.</div>`+siteCards(w,m)+afterIO(w);return}
+  const n=ioNeedle(w);
+  box.innerHTML=`<div class="io-needle"><div>
+     <div class="small">Needle for ${fx(w)} kg</div>
+     <div class="chip"><span class="hub" style="background:${HUB[n.c]}"></span>${n.name}</div>
+     <p class="small">${n.label}</p><p>${n.alt}</p>
+     <p class="small">Always check depth: with the needle through the skin and touching bone, at least one black 5 mm line must still show above the skin. Blue 25 mm is not for sternal use.</p></div>
+     <div class="fig-io">${FIG.needle(HUB[n.c])}</div></div>`+siteCards(w,m)+afterIO(w);
+}
+function siteCards(w,m){
+  const big=w>=40;
+  const S={
+   pt:{n:'Proximal tibia',fig:FIG.knee('pt'),steps:big?['Leg straight, knee supported.','Find the tibial tuberosity (bony bump below the kneecap).','Insert about 2 finger widths (3 cm) below the patella and 1 finger width (2 cm) medial to the tuberosity, on the flat inner surface of the tibia.','Needle at 90° to the bone.']:['Leg straight, knee supported.','Find the tibial tuberosity. If you cannot feel it, start just below the patella.','Insert about 1 finger width (1 cm) medial to the tuberosity, or 1 cm below and 1 cm medial to the bottom of the patella, on the flat inner surface of the tibia.','Needle at 90° to the bone.'],ndl:big?'Usually Blue 25 mm; Yellow 45 mm if the tissue is thick.':'Usually Pink 15 mm; Blue 25 mm if the tissue is thick.'},
+   df:{n:'Distal femur',fig:FIG.knee('df'),steps:['Leg straight and held so the knee cannot bend.','Find the top edge of the patella.','Insert just above the patella (no more than 1 cm) and 1–2 cm medial to the midline.','Needle at 90° to the bone.'],ndl:big?'Usually Blue 25 mm; Yellow 45 mm if the tissue is thick.':'Usually Pink 15 mm; Blue 25 mm if the tissue is thick.',note:'A paediatric site.'},
+   dt:{n:'Distal tibia',fig:FIG.ankle(),steps:big?['Find the most prominent part of the medial malleolus (inner ankle bone).','Insert about 2 finger widths (3 cm) above it.','Feel the front and back edges of the tibia and insert in the middle of the flat surface.','Needle at 90° to the bone.']:['Find the most prominent part of the medial malleolus (inner ankle bone).','Insert about 1 finger width (1–2 cm) above it.','Feel the front and back edges of the tibia and insert in the middle of the flat surface.','Needle at 90° to the bone.'],ndl:big?'Usually Blue 25 mm; Yellow 45 mm if the tissue is thick.':'Usually Pink 15 mm; Blue 25 mm if the tissue is thick.'},
+   ph:{n:'Proximal humerus',fig:FIG.shoulder(),steps:['Place the hand on the belly with the elbow at the side (arm rotated inward).','Slide up the front of the arm to the greater tubercle, the most prominent bump at the top of the humerus.','Insert on the most prominent part of the greater tubercle.','Aim the needle downward at 45°, toward the opposite hip.'],ndl:big?'Usually Yellow 45 mm.':'Usually Blue 25 mm; the tissue here is deeper than at the tibia.',note:big?'':'For older children only, when you can clearly feel the greater tubercle. Not a usual site in infants.'}
+  };
+  const order=big?['pt','ph','dt','df']:['pt','df','dt','ph'];
+  return `<div class="io"><h3 class="sec">Insertion sites for ${fx(w)} kg, in order of preference</h3><div class="sites">`+order.map((k,i)=>{const x=S[k];return `<div class="site"><div class="fig-io">${x.fig}</div><div>
+    <span class="rank${i===0?' first':''}">${i===0?'First choice':'Option '+(i+1)}</span>
+    <h3>${x.n}</h3>${x.note?`<div class="small">${x.note}</div>`:''}
+    <ol>${x.steps.map(t=>`<li>${t}</li>`).join('')}</ol><div class="ndl">${x.ndl}</div></div></div>`}).join('')+`</div>
+    <h3 class="sec">Do not use a site with</h3><ul class="after"><li>A fracture in that bone, or an IO attempt or IO line in the same bone in the last 48 hours.</li><li>Infection or a burn over the site.</li><li>Landmarks you cannot find, or too much tissue for the needle.</li><li>A prosthetic limb or joint, or recent bone surgery near the site.</li></ul></div>`;
+}
+function afterIO(w){
+  const lid=Math.min(0.5*w,40);
+  return `<div class="io"><h3 class="sec">After insertion</h3><ol class="after">
+   <li>Hold the hub, remove the stylet and put it in the sharps block. Attach the primed EZ-Connect extension set.</li>
+   <li>The needle should stand firmly in the bone. Aspirating marrow confirms placement, but you may not get any.</li>
+   <li>Conscious patient, per local protocol: <b>lidocaine 2% preservative-free 0.5 mg/kg = ${fx(lid)} mg = ${fx(lid/20)} mL</b>${lid/20<0.1?' <span class="tag">tiny volume: use 1 mL syringe</span>':''} (max 40 mg), slowly over 2 min, then wait 1 min.</li>
+   <li>Flush rapidly with normal saline: ${w<40?'2–5 mL for infants and children':'10 mL'}. No flush, no flow.</li>
+   <li>Give fluids under pressure (pressure bag or syringe push).</li>
+   <li>Apply the stabilizer dressing and the EZ-IO wristband with the time of insertion. Remove within 24 hours.</li>
+   <li>Check the site often for swelling or leaking. Stop and remove the needle if it occurs.</li></ol>
+   <p class="small">Drawings are simplified guides, not to scale. Based on the Arrow EZ-IO kit labels in your stock and the manufacturer's site guidance. Train on the device and follow local protocol.</p></div>`;
+}
 function bag(w){return w<5?'Infant bag (about 240–500 mL)':w<30?'Paediatric bag (about 500–750 mL)':'Adult bag (1000 mL or more)'}
 
 const PRE=[['Newborn',null,0,'m'],['3 months',null,3,'m'],['6 months',null,6,'m'],['1 year',null,1,'y'],['2 years',null,2,'y'],['4 years',null,4,'y'],['6 years',null,6,'y'],['8 years',null,8,'y'],['10 years',null,10,'y']];
@@ -295,7 +432,7 @@ function filterDrugs(){
 }
 $('q').addEventListener('input',filterDrugs);
 $('qx').addEventListener('click',()=>{$('q').value='';filterDrugs();$('q').focus()});
-function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));['drugs','air','fluid','defib'].forEach(k=>$('p-'+k).hidden=k!==t);try{localStorage.setItem('tab',t)}catch(e){}}
+function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));['drugs','air','io','fluid','defib'].forEach(k=>$('p-'+k).hidden=k!==t);try{localStorage.setItem('tab',t)}catch(e){}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.t);const tb=$('tabs');if(tb.getBoundingClientRect().top<0||window.scrollY>tb.offsetTop)window.scrollTo({top:tb.offsetTop-($('bar').offsetHeight||0),behavior:'smooth'})});
 try{const t=localStorage.getItem('tab');if(t&&$('p-'+t))showTab(t)}catch(e){}
 
@@ -363,7 +500,7 @@ function calc(){
    ['Suction catheter',`${su} Fr <span class="c">2 × ETT ID</span>`,d.su],
    ['NG tube','About 2 × ETT ID',d.ng],
    ['IV cannula','Largest that fits',d.iv],
-   ['IO needle (Arrow EZ-IO)',io(w)[0],'<span class="c">Kits in stock:</span>'+io(w)[1]+'<span class="c">Blue 25 mm is not for sternal use</span>'],
+   ['IO needle and sites','<span class="c">See the <b>IO</b> tab</span>','—'],
    ['Bag-valve-mask',bag(w),'<span class="c">Side drawer 2: resuscitation masks 1, 2, 3</span>'],
    ['Defibrillator pads',w<25?'Paediatric pads (under 25 kg). Place them front and back if they would touch':'Adult pads','Side drawer 3: paediatric and adult pads']];
   $('eq').tBodies[0].innerHTML=E.map(r=>`<tr><td class="d" data-l="Item"><b>${r[0]}</b></td><td data-l="Calculated"><span class="val">${r[1]}</span></td><td data-l="${esc(d.n)} drawer"><span class="val">${r[2]}</span></td></tr>`).join('');
@@ -371,13 +508,14 @@ function calc(){
   const J=f=>Math.round(Math.min(f*w,200))+' J';
   $('defib').innerHTML=[['1st shock (2 J/kg)',J(2)],['2nd shock (4 J/kg)',J(4)],['Later shocks (4–10 J/kg)',`${J(4)} – ${J(10)}`],['Synchronised cardioversion (0.5–1 J/kg)',`${J(0.5)} – ${J(1)}`],['Cardioversion repeat (2 J/kg)',J(2)]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Shocks are capped at 200 J biphasic, the adult dose.</span></li>';
 
+  renderIO(w,m);
   const mh=w<=10?4*w:w<=20?40+2*(w-10):60+(w-20);
   $('fluids').innerHTML=[['Bolus, 10 mL/kg (newborns, cardiac disease)',Math.round(Math.min(10*w,1000))+' mL'],['Bolus, 20 mL/kg (NS or Ringer’s lactate)',Math.round(Math.min(20*w,1000))+' mL'],['Maintenance (4-2-1)',`${fx(mh)} mL/h`],['Maintenance per 24 h',Math.round(mh*24)+' mL'],['Glucose (D10)',`${fx(Math.min((m<1?2:5)*w,250))} mL`]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Give each bolus over 5–20 min, then reassess for fluid overload. Isotonic fluid with dextrose is preferred for maintenance.</span></li>';
 }
 function blank(){
   ['card','bar'].forEach(i=>$(i).innerHTML='');
   $('card').innerHTML='<div class="zn">Enter a weight or an age to see doses.</div>';
-  $('mark').hidden=true;$('drugs').tBodies[0].innerHTML='';$('eq').tBodies[0].innerHTML='';$('defib').innerHTML='';$('fluids').innerHTML='';
+  $('mark').hidden=true;$('drugs').tBodies[0].innerHTML='';$('eq').tBodies[0].innerHTML='';$('defib').innerHTML='';$('fluids').innerHTML='';$('ioBox').innerHTML='';
   document.documentElement.style.setProperty('--zone','var(--panel)');document.documentElement.style.setProperty('--zink','var(--ink)');
 }
 safe();

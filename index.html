@@ -138,21 +138,6 @@ td .t{font-size:13px;color:var(--mute)}
 .after li{margin-bottom:6px}
 .io h3.sec{font-size:19px;margin:6px 0 8px}
 @media(max-width:600px){.io-needle{grid-template-columns:minmax(0,1fr)}.site{grid-template-columns:minmax(0,1fr)}.site .fig-io{max-width:300px;width:100%;justify-self:center}.chip{font-size:21px}}
-.gate{min-height:100vh;min-height:100svh;display:flex;align-items:flex-start;justify-content:center;padding:max(6vh,24px) 16px 32px;background:var(--panel)}
-.gcard{width:100%;max-width:420px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:22px}
-.glogo{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.glogo img{border-radius:12px;border:1px solid var(--line)}
-.glogo b{display:block;font-size:20px}.glogo span{font-size:14px;color:var(--mute)}
-.gcard h2{margin:8px 0 10px}
-.gcard label{margin-top:10px}
-.gbtn{font:inherit;font-weight:700;font-size:17px;width:100%;min-height:48px;margin-top:16px;border:0;border-radius:10px;background:#d6336c;color:#fff;cursor:pointer}
-.gbtn:disabled{opacity:.6}
-.glinks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
-.glink{font:inherit;font-size:15px;background:none;border:0;color:#2563c9;padding:6px 0;cursor:pointer;text-decoration:underline}
-.gmsg{min-height:0;margin:0;color:var(--warn);font-weight:600;font-size:15px}
-.gmsg.ok{color:var(--ok)}
-.gadmin{text-align:center;margin:18px 0 0;font-size:15px}.gadmin a{color:var(--mute)}
-.acct{margin:0 0 6px}.acct .glink{font-size:14px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .list{margin:0;padding:0;list-style:none}
 .list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
@@ -167,62 +152,6 @@ summary{cursor:pointer;font-weight:700}
 </style>
 </head><body>
 
-<div class="gate" id="gate">
- <div class="gcard">
-  <div class="glogo"><img src="icon-192.png" alt="" width="48" height="48"><div><b>Peds crash cart</b><span>Approved staff only</span></div></div>
-  <p class="gmsg" id="gMsg" role="status"></p>
-
-  <div id="gLoading"><p>Checking your access…</p></div>
-
-  <form id="gSignin" hidden autocomplete="on">
-   <h2>Sign in</h2>
-   <label for="sEmail">Email</label><input id="sEmail" type="email" autocomplete="username" required>
-   <label for="sPass">Password</label><input id="sPass" type="password" autocomplete="current-password" required>
-   <button class="gbtn" id="sBtn" type="submit">Sign in</button>
-   <div class="glinks"><button type="button" class="glink" id="forgot">Forgot password?</button><button type="button" class="glink" id="toRegister">New user? Request access</button></div>
-  </form>
-
-  <form id="gRegister" hidden autocomplete="on">
-   <h2>Request access</h2>
-   <p class="small">The app administrator will review your request.</p>
-   <label for="rName">Full name</label><input id="rName" autocomplete="name" maxlength="80" required>
-   <label for="rDept">Department and role</label><input id="rDept" maxlength="80" placeholder="e.g. PICU, staff nurse" required>
-   <label for="rEmail">Email</label><input id="rEmail" type="email" autocomplete="email" required>
-   <div id="rPassRow"><label for="rPass">Choose a password (6+ characters)</label><input id="rPass" type="password" autocomplete="new-password">
-   <label for="rPass2">Repeat password</label><input id="rPass2" type="password" autocomplete="new-password"></div>
-   <button class="gbtn" id="rBtn" type="submit">Send request</button>
-   <div class="glinks"><button type="button" class="glink" id="toSignin">Back to sign in</button></div>
-  </form>
-
-  <div id="gPending" hidden>
-   <h2>Waiting for approval</h2>
-   <p>Your request has been sent. You can use the app as soon as the administrator approves it.</p>
-   <button class="gbtn" type="button" id="checkAgain">Check again</button>
-   <div class="glinks"><button type="button" class="glink" data-signout>Sign out</button></div>
-  </div>
-
-  <div id="gBlocked" hidden>
-   <h2>No access</h2>
-   <p id="blockedWhy"></p><p>Contact the app administrator if you think this is a mistake.</p>
-   <div class="glinks"><button type="button" class="glink" data-signout>Sign out</button></div>
-  </div>
-
-  <div id="gOffline" hidden>
-   <h2>Connect to the internet</h2>
-   <p>Your access needs to be checked online. Connect to Wi-Fi or mobile data and try again.</p>
-   <button class="gbtn" type="button" id="retry">Try again</button>
-   <div class="glinks"><button type="button" class="glink" data-signout>Sign out</button></div>
-  </div>
-
-  <div id="gSetup" hidden>
-   <h2>Setup not finished</h2>
-   <p>The sign-in system has not been connected yet. Ask the app administrator.</p>
-  </div>
-  <p class="gadmin"><a href="admin.html">&#128274; Admin (app administrator)</a></p>
- </div>
-</div>
-
-<div id="appRoot" hidden>
 <div class="bar" id="bar"></div>
 
 <section class="band"><div class="wrap">
@@ -296,8 +225,7 @@ summary{cursor:pointer;font-weight:700}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px">App version 12 · 2 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 11 · 2 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -308,7 +236,6 @@ summary{cursor:pointer;font-weight:700}
   </ul></details>
 </div></section>
 
-</div>
 <script>
 {
 const DR=[
@@ -637,9 +564,4 @@ document.getElementById('installClose').addEventListener('click',()=>{box.hidden
 }
 </script>
 
-<script src="fb/firebase-app-compat.js"></script>
-<script src="fb/firebase-auth-compat.js"></script>
-<script src="fb/firebase-firestore-compat.js"></script>
-<script src="fb-config.js"></script>
-<script src="auth-gate.js"></script>
 </body></html>

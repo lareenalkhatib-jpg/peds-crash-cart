@@ -27,7 +27,6 @@
   function openApp(name, isAdmin) {
     $('gate').hidden = true; $('appRoot').hidden = false; opened = true;
     $('who').textContent = name || '';
-    $('adminLink').hidden = !isAdmin;
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
   }
   function lock(view) { opened = false; ls.del('pcAccess'); show(view); }

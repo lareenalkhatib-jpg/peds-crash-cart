@@ -49,6 +49,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .chip.approved{background:var(--okbg);color:var(--ok)}
 .chip.pending{background:var(--pendbg);color:var(--pend)}
 .chip.rejected,.chip.deactivated{background:var(--warnbg);color:var(--warn)}
+.card label{display:block;font-weight:600;margin:12px 0 4px}.card input{font:inherit;font-size:17px;width:100%;padding:10px 12px;border:1px solid var(--mute);border-radius:8px;background:var(--bg);color:var(--ink)}
+.btn.wide{width:100%;min-height:48px;font-size:17px;margin-top:6px}.err{color:var(--warn);font-weight:600;min-height:1.2em;margin:8px 0 0}
 .card{max-width:460px;margin:12vh auto;border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--panel)}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}
  table.stack thead{display:none}table.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -58,12 +60,17 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 </head><body>
 <div class="wrap">
  <div id="vLoading"><p>Loading…</p></div>
- <div class="card" id="vSignin" hidden><h1>Admin</h1><p>Please sign in on the app first, then come back to this page.</p><p><a class="btn pri" href="./">Open the app</a></p></div>
- <div class="card" id="vNoAdmin" hidden><h1>Admin only</h1><p>This page is only for app administrators.</p><p><a href="./">Back to the app</a></p></div>
+ <form class="card" id="vSignin" hidden autocomplete="on"><h1>&#128274; Admin sign in</h1><p class="small">For the app administrator. Works on phone and PC.</p>
+  <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="username" required>
+  <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required>
+  <p class="err" id="aErr" role="status"></p>
+  <button class="btn pri wide" id="aBtn" type="submit">Sign in</button>
+  <p class="small"><a href="./">Back to the app</a></p></form>
+ <div class="card" id="vNoAdmin" hidden><h1>Admin only</h1><p>This account is not an administrator.</p><p><a href="./">Back to the app</a> · <button type="button" class="btn" id="aOut">Sign out</button></p></div>
  <div class="card" id="vSetup" hidden><h1>Setup not finished</h1><p>The Firebase settings in <code>fb-config.js</code> have not been filled in yet.</p></div>
 
  <div id="vAdmin" hidden>
-  <header><div><h1>Who can use the app</h1><div class="small">Signed in as <b id="me"></b> · <a href="./">Open the app</a></div></div>
+  <header><div><h1>Who can use the app</h1><div class="small">Signed in as <b id="me"></b> · <a href="./">Open the app</a> · <button type="button" class="btn" id="aOut2" style="min-height:0;padding:2px 10px;font-size:14px">Sign out</button></div></div>
    <div class="tools"><button class="btn" id="refresh">Refresh usage</button><button class="btn pri" id="csv">Download spreadsheet</button></div></header>
 
   <div class="tiles" id="tiles"></div>
@@ -176,6 +183,11 @@ function render(){
    <td data-l="Registered">${fmt(ts(u.createdAt))}</td><td data-l="Last used">${fmtT(ts(u.lastSeen))}</td><td class="num" data-l="Total opens">${u.opens||0}</td><td class="num" data-l="30 days">${by30[u.id]||0}</td><td>${act}</td></tr>`}).join('')
   :'<tr><td colspan="8" class="empty">No users match.</td></tr>';
 }
+$('vSignin').addEventListener('submit',async e=>{e.preventDefault();$('aErr').textContent='';$('aBtn').disabled=true;
+ try{await auth.signInWithEmailAndPassword($('aEmail').value.trim(),$('aPass').value)}
+ catch(err){const c=err.code||'';$('aErr').textContent=/invalid|wrong|not-found/.test(c)?'Email or password is not correct.':/network/.test(c)?'No internet connection.':'Could not sign in ('+c+').'}
+ $('aBtn').disabled=false});
+$('aOut').addEventListener('click',()=>auth.signOut());$('aOut2').addEventListener('click',()=>auth.signOut());
 $('q').addEventListener('input',render);$('fStatus').addEventListener('change',render);
 
 $('csv').addEventListener('click',()=>{

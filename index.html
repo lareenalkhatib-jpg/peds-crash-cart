@@ -151,6 +151,7 @@ td .t{font-size:13px;color:var(--mute)}
 .glink{font:inherit;font-size:15px;background:none;border:0;color:#2563c9;padding:6px 0;cursor:pointer;text-decoration:underline}
 .gmsg{min-height:0;margin:0;color:var(--warn);font-weight:600;font-size:15px}
 .gmsg.ok{color:var(--ok)}
+.gadmin{text-align:center;margin:18px 0 0;font-size:15px}.gadmin a{color:var(--mute)}
 .acct{margin:0 0 6px}.acct .glink{font-size:14px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .list{margin:0;padding:0;list-style:none}
@@ -217,6 +218,7 @@ summary{cursor:pointer;font-weight:700}
    <h2>Setup not finished</h2>
    <p>The sign-in system has not been connected yet. Ask the app administrator.</p>
   </div>
+  <p class="gadmin"><a href="admin.html">&#128274; Admin (app administrator)</a></p>
  </div>
 </div>
 
@@ -294,7 +296,7 @@ summary{cursor:pointer;font-weight:700}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink" hidden>Admin page</a> <button type="button" class="glink" data-signout>Sign out</button></p>
+  <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
   <p class="small" style="margin:0 0 10px">App version 12 · 2 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">

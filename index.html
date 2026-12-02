@@ -63,6 +63,7 @@ html,body{overflow-x:clip;max-width:100%}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
 .kv div{background:rgba(255,255,255,.22);border-radius:8px;padding:8px 10px}
 .kv b{display:block;font-size:20px;white-space:nowrap}
+.kv .dot{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.3)}
 .kv span{font-size:13px;opacity:.9}
 .note{font-size:14px;font-weight:500}
 .tape{position:relative;margin-top:44px;display:flex;border-radius:8px;overflow:visible;border:1px solid var(--line)}
@@ -224,7 +225,7 @@ summary{cursor:pointer;font-weight:700}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <p class="small" style="margin:0 0 10px">App version 10 · 1 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 11 · 1 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -490,10 +491,10 @@ function calc(){
    <div class="kv">
     <div><b>${t.cuf?sz(t.cuf):'—'}</b><span>ETT cuffed</span></div>
     <div><b>${t.unct}</b><span>ETT uncuffed</span></div>
-    <div><b>${fx(t.depth)} cm</b><span>ETT depth at lip</span></div>
-    <div><b>Size ${lma(w)}</b><span>LMA</span></div>
-    <div><b>${Math.round(Math.min(2*w,200))} J</b><span>First shock (2 J/kg)</span></div>
+    <div><b>${w<3?'None labelled':w<40?'<i class="dot" style="background:#e8679b"></i>Pink 15 mm':'<i class="dot" style="background:#2f7fd1"></i>Blue 25 mm'}</b><span>IO needle${w<3?' (under 3 kg)':''} · see IO tab</span></div>
     <div><b>${Math.round(Math.min(20*w,1000))} mL</b><span>Fluid bolus (20 mL/kg)</span></div>
+    <div><b>${Math.round(Math.min(2*w,200))} J</b><span>First shock (2 J/kg)</span></div>
+    <div><b>${Math.round(Math.min(0.5*w,200))}–${Math.round(Math.min(1*w,200))} J</b><span>Synchronized cardioversion (0.5–1 J/kg)</span></div>
    </div>${notes.length?`<div class="note">${notes.map(esc).join('<br>')}</div>`:''}`;
 
   $('drugsub').textContent=`Worked out for ${fx(w)} kg. Doses are capped at the adult maximum.`;

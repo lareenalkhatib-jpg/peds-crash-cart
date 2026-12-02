@@ -92,10 +92,23 @@ td .t{font-size:13px;color:var(--mute)}
 .search button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer}
 .empty{font-weight:600;padding:16px 0;margin:0}
 @media(max-width:600px){.tabs button{font-size:13px;padding:6px 1px}.tabs .lg{display:none}.tabs .sm{display:inline}}
-.io-needle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:16px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;background:var(--panel)}
+.io-needle{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;background:var(--panel)}
 .chip{display:inline-flex;align-items:center;gap:10px;font-size:24px;font-weight:700;line-height:1.15}
 .hub{width:30px;height:30px;border-radius:7px;flex:none;border:2px solid rgba(0,0,0,.25)}
 .io-needle p{margin:8px 0 0;font-size:15px}
+.kits{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+.kits>p{grid-column:1/-1}
+.kit{margin:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.kit.main{border:4px solid var(--hub)}
+.kit img{display:block;width:100%;height:auto;cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 12px 16px;cursor:zoom-out}
+.zoom img{max-width:100%;max-height:85vh;border-radius:8px;background:#fff}
+.zoom p{color:#fff;font-size:15px;margin:10px 0 0;text-align:center}
+.kit figcaption{font-size:14px;padding:8px 10px;line-height:1.3}
+.kit.main figcaption{font-size:15px}
+.depth{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:12px;align-items:center}
+.depth p{margin:0}
+@media(max-width:600px){.kits{grid-template-columns:minmax(0,1fr);gap:10px}.kit:not(.main){display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center}.kit figcaption{font-size:14px;padding:8px 10px}.depth{grid-template-columns:minmax(0,1fr)}.depth .fig-io{max-width:260px}}
 .io-warn{border:1px solid var(--warn);background:var(--warnbg);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:15px}
 .sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-bottom:18px}
 .site{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:14px;align-items:start}
@@ -211,7 +224,7 @@ summary{cursor:pointer;font-weight:700}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <p class="small" style="margin:0 0 10px">App version 9 · 1 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 10 · 1 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -364,9 +377,11 @@ const FIG={
 };
 
 const HUB={pink:'#e8679b',blue:'#2f7fd1',yellow:'#f5d63d'};
+const KITH={pink:644,blue:564,yellow:600};
+const KITNAME={pink:'Pink 15 mm (3–39 kg)',blue:'Blue 25 mm (3 kg +)',yellow:'Yellow 45 mm (40 kg +)'};
 function ioNeedle(w){
-  if(w<40)return {c:'pink',name:'Pink 15 mm, 15 G',label:'Labelled 3–39 kg',alt:'If the tissue is thick (the black 5 mm line is not visible when the needle touches bone), use <b>Blue 25 mm</b> (labelled 3 kg +).'};
-  return {c:'blue',name:'Blue 25 mm, 15 G',label:'Labelled 3 kg +, at the tibia or femur',alt:'Use <b>Yellow 45 mm</b> (labelled 40 kg +) for the proximal humerus, or wherever the tissue is thick.'};
+  if(w<40)return {c:'pink',altc:'blue',altlab:'If the tissue is thick',name:'Pink 15 mm, 15 G',label:'Labelled 3–39 kg',alt:'If the tissue is thick (the black 5 mm line is not visible when the needle touches bone), use <b>Blue 25 mm</b> (labelled 3 kg +).'};
+  return {c:'blue',altc:'yellow',altlab:'Proximal humerus or thick tissue',name:'Blue 25 mm, 15 G',label:'Labelled 3 kg +, at the tibia or femur',alt:'Use <b>Yellow 45 mm</b> (labelled 40 kg +) for the proximal humerus, or wherever the tissue is thick.'};
 }
 function renderIO(w,m){
   const box=$('ioBox');
@@ -376,8 +391,14 @@ function renderIO(w,m){
      <div class="small">Needle for ${fx(w)} kg</div>
      <div class="chip"><span class="hub" style="background:${HUB[n.c]}"></span>${n.name}</div>
      <p class="small">${n.label}</p><p>${n.alt}</p>
-     <p class="small">Always check depth: with the needle through the skin and touching bone, at least one black 5 mm line must still show above the skin. Blue 25 mm is not for sternal use.</p></div>
-     <div class="fig-io">${FIG.needle(HUB[n.c])}</div></div>`+siteCards(w,m)+afterIO(w);
+     </div>
+     <div class="kits">
+       <p class="small" style="margin:0">Your kits. Tap a photo to see it full screen.</p>
+       <figure class="kit main" style="--hub:${HUB[n.c]}"><img src="img/ezio-${n.c}.jpg" alt="Arrow EZ-IO ${n.name} kit packaging" width="720" height="${KITH[n.c]}"><figcaption><b>Use this kit</b> · ${KITNAME[n.c]}</figcaption></figure>
+       <figure class="kit" style="--hub:${HUB[n.altc]}"><img src="img/ezio-${n.altc}.jpg" alt="Arrow EZ-IO ${KITNAME[n.altc]} kit packaging" width="720" height="${KITH[n.altc]}"><figcaption><b>${n.altlab}</b> · ${KITNAME[n.altc]}</figcaption></figure>
+     </div>
+     <div class="depth"><div class="fig-io">${FIG.needle(HUB[n.c])}</div><p class="small">Always check depth: with the needle through the skin and touching bone, at least one black 5 mm line must still show above the skin. Blue 25 mm is not for sternal use.</p></div>
+     </div>`+siteCards(w,m)+afterIO(w);
 }
 function siteCards(w,m){
   const big=w>=40;
@@ -412,12 +433,13 @@ const PRE=[['Newborn',null,0,'m'],['3 months',null,3,'m'],['6 months',null,6,'m'
 $('presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];$('w').value='';$('age').value=p[2];$('unit').value=p[3];safe()});
 $('reset').addEventListener('click',()=>{$('w').value='';$('age').value='';safe()});
-['w','age','unit'].forEach(id=>['input','change','keyup'].forEach(ev=>$(id).addEventListener(ev,safe)));
+['w','age','unit'].forEach(id=>['input','change','keyup'].forEach(ev=>$(id).addEventListener(ev,()=>safe())));
 $('f').addEventListener('submit',e=>e.preventDefault());
 
 $('tape').innerHTML=DR.map(d=>`<div class="seg" style="background:${d.bg};color:${d.ink}">${d.n}<em>${d.r}</em></div>`).join('')+'<div class="mark" id="mark"></div>';
 
-function safe(){try{calc()}catch(e){$('err').textContent='Something went wrong: '+e.message}}
+let lastKey=null;
+function safe(force){const k=$('w').value.trim()+'|'+$('age').value.trim()+'|'+$('unit').value;if(!force&&k===lastKey)return;lastKey=k;try{calc()}catch(e){$('err').textContent='Something went wrong: '+e.message}}
 const num=s=>{s=String(s).trim().replace(',','.');return s===''?NaN:Number(s)};
 const ALIAS=[['adrenaline','epinephrine epi adrenalin'],['lidocaine','lignocaine xylocaine'],['furosemide','frusemide lasix diuretic'],['naloxone','narcan opioid'],['dextrose','glucose sugar d10 d50 hypoglycemia hypoglycaemia'],['bicarbonate','bicarb nahco3 sodium'],['calcium','ca calcium gluconate hyperkalemia hyperkalaemia'],['magnesium','mg mgso4 magnesium sulfate sulphate torsades asthma'],['hydrocortisone','solu-cortef solucortef steroid cortisol adrenal'],['amiodarone','cordarone vf vt'],['adenosine','adenocard svt'],['atropine','bradycardia']];
 const alias=n=>{n=n.toLowerCase();return ALIAS.filter(a=>n.includes(a[0])).map(a=>a[1]).join(' ')};
@@ -432,6 +454,8 @@ function filterDrugs(){
 }
 $('q').addEventListener('input',filterDrugs);
 $('qx').addEventListener('click',()=>{$('q').value='';filterDrugs();$('q').focus()});
+document.addEventListener('click',e=>{const z=document.querySelector('.zoom');if(z){z.remove();return}const im=e.target.closest('.kit img');if(!im)return;const d=document.createElement('div');d.className='zoom';d.setAttribute('role','dialog');d.innerHTML='<img alt=""><p>Tap anywhere to close</p>';d.querySelector('img').src=im.src;d.querySelector('img').alt=im.alt;document.body.appendChild(d)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const z=document.querySelector('.zoom');if(z)z.remove()}});
 function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));['drugs','air','io','fluid','defib'].forEach(k=>$('p-'+k).hidden=k!==t);try{localStorage.setItem('tab',t)}catch(e){}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.t);const tb=$('tabs');if(tb.getBoundingClientRect().top<0||window.scrollY>tb.offsetTop)window.scrollTo({top:tb.offsetTop-($('bar').offsetHeight||0),behavior:'smooth'})});
 try{const t=localStorage.getItem('tab');if(t&&$('p-'+t))showTab(t)}catch(e){}

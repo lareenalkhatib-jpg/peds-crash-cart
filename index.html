@@ -176,7 +176,7 @@ summary{cursor:pointer;font-weight:700}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <p class="small" style="margin:0 0 10px">App version 7 · 1 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 8 · 1 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -263,6 +263,11 @@ function blade(m,w){
   if(m<24)return 'Miller 1–1.5';
   if(m<96)return 'Miller 2 or Mac 2';
   return 'Mac 3 or Miller 2';
+}
+function io(w){
+  if(w<3)return ['<b>Under 3 kg: none of your EZ-IO kits is labelled for this weight</b><span class="c">Follow your neonatal protocol (for example an umbilical venous catheter).</span>','<span class="c">Lowest labelled weight is 3 kg</span>'];
+  if(w<40)return ['<b>Pink 15 mm, 15 G</b><span class="c">Labelled 3–39 kg. Use <b>Blue 25 mm</b> instead if the tissue is thick: push the needle through the skin to the bone and check that at least one black 5 mm line still shows above the skin.</span>','Pink 15 mm (3–39 kg)<br>Blue 25 mm (3 kg +)'];
+  return ['<b>Blue 25 mm or Yellow 45 mm, 15 G</b><span class="c"><b>Yellow 45 mm</b> (labelled 40 kg +) for the proximal humerus or thick tissue. <b>Blue 25 mm</b> (3 kg +) at the tibia if at least one black 5 mm line shows above the skin once the needle touches bone.</span>','Blue 25 mm (3 kg +)<br>Yellow 45 mm (40 kg +)'];
 }
 function bag(w){return w<5?'Infant bag (about 240–500 mL)':w<30?'Paediatric bag (about 500–750 mL)':'Adult bag (1000 mL or more)'}
 
@@ -358,6 +363,7 @@ function calc(){
    ['Suction catheter',`${su} Fr <span class="c">2 × ETT ID</span>`,d.su],
    ['NG tube','About 2 × ETT ID',d.ng],
    ['IV cannula','Largest that fits',d.iv],
+   ['IO needle (Arrow EZ-IO)',io(w)[0],'<span class="c">Kits in stock:</span>'+io(w)[1]+'<span class="c">Blue 25 mm is not for sternal use</span>'],
    ['Bag-valve-mask',bag(w),'<span class="c">Side drawer 2: resuscitation masks 1, 2, 3</span>'],
    ['Defibrillator pads',w<25?'Paediatric pads (under 25 kg). Place them front and back if they would touch':'Adult pads','Side drawer 3: paediatric and adult pads']];
   $('eq').tBodies[0].innerHTML=E.map(r=>`<tr><td class="d" data-l="Item"><b>${r[0]}</b></td><td data-l="Calculated"><span class="val">${r[1]}</span></td><td data-l="${esc(d.n)} drawer"><span class="val">${r[2]}</span></td></tr>`).join('');

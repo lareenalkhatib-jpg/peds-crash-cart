@@ -16,6 +16,15 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
 
+  // Preview copy (/preview/): only administrators may use it.
+  const PREVIEW = /\/preview\//.test(location.pathname);
+  if (PREVIEW) {
+    const pb = document.createElement('div');
+    pb.className = 'pvbar';
+    pb.innerHTML = '<b>PREVIEW</b> · only admins see this version · <a href="../">Open live app</a>';
+    document.body.prepend(pb);
+  }
+
   const cfg = window.FB_CONFIG;
   if (!cfg || !cfg.apiKey || String(cfg.apiKey).indexOf('PASTE') === 0 || !window.firebase) { show('gSetup'); return; }
   firebase.initializeApp(cfg);
@@ -40,6 +49,11 @@
     const [ud, ad] = await Promise.all([db.doc('users/' + u.uid).get(), db.doc('admins/' + u.uid).get()]);
     const isAdmin = ad.exists;
     const d = ud.exists ? ud.data() : null;
+    if (PREVIEW && !isAdmin) {
+      lock('gBlocked');
+      $('blockedWhy').textContent = 'This preview is only for app administrators.';
+      return;
+    }
     const status = isAdmin ? 'approved' : (d ? d.status : 'missing');
     const name = (d && d.name) || u.email;
     if (status === 'approved') {
@@ -71,7 +85,8 @@
   auth.onAuthStateChanged(async u => {
     if (registering) return;
     if (!u) { lock('gSignin'); return; }
-    const c = validCache(u.uid);
+    let c = validCache(u.uid);
+    if (c && PREVIEW && !c.admin) c = null;
     if (c) openApp(c.name, c.admin); else show('gLoading');
     try { await verify(u); }
     catch (e) { if (!c && !opened) show('gOffline'); }

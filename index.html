@@ -172,6 +172,8 @@ td .t{font-size:13px;color:var(--mute)}
 .ihTop b{color:var(--ink);font-size:13px}
 .ihHitTxt{border:3px solid #d6336c;border-radius:8px;padding:2px 8px;font-weight:700}
 .ihDone{margin:6px 0 0;font-size:15px}
+.pvbar{background:#f7871f;color:#1a1a1a;text-align:center;font-size:15px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top,0px))}
+.pvbar a{color:#1a1a1a;font-weight:700}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .list{margin:0;padding:0;list-style:none}
 .list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
@@ -659,7 +661,8 @@ function blank(){
 }
 safe();
 }
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+const IS_PREVIEW=/\/preview\//.test(location.pathname);
+if('serviceWorker' in navigator&&!IS_PREVIEW){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 {
 const box=document.getElementById('install'),btn=document.getElementById('installBtn'),txt=document.getElementById('installText'),how=document.getElementById('installHow');
 const gBox=document.getElementById('gInstall'),gBtn=document.getElementById('gInstallBtn'),help=document.getElementById('iosHelp');
@@ -682,7 +685,7 @@ async function androidInstall(){
   if(!deferred){alert('To install: open the browser menu (⋮) and choose "Install app" or "Add to Home screen".');return}
   deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome==='accepted'){box.hidden=true;gBox.hidden=true}
 }
-if(!standalone){
+if(!standalone&&!IS_PREVIEW){
   if(ios){
     gBox.hidden=false;gBtn.addEventListener('click',openHelp);
     if(!hidden){txt.innerHTML='<b>Install this app</b> on your iPhone: tap '+shareIcon+' <b>Share</b>, then <b>Add to Home Screen</b>.';btn.hidden=true;how.hidden=false;box.hidden=false}

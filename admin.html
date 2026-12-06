@@ -70,7 +70,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
  <div class="card" id="vSetup" hidden><h1>Setup not finished</h1><p>The Firebase settings in <code>fb-config.js</code> have not been filled in yet.</p></div>
 
  <div id="vAdmin" hidden>
-  <header><div><h1>Who can use the app</h1><div class="small">Signed in as <b id="me"></b> · <a href="./">Open the app</a> · <button type="button" class="btn" id="aOut2" style="min-height:0;padding:2px 10px;font-size:14px">Sign out</button></div></div>
+  <header><div><h1>Who can use the app</h1><div class="small">Signed in as <b id="me"></b> · <a href="./">Open the app</a> · <a href="preview/" id="pvLink">Open preview (admins only)</a> · <button type="button" class="btn" id="aOut2" style="min-height:0;padding:2px 10px;font-size:14px">Sign out</button></div></div>
    <div class="tools"><button class="btn" id="refresh">Refresh usage</button><button class="btn pri" id="csv">Download spreadsheet</button></div></header>
 
   <div class="tiles" id="tiles"></div>
@@ -98,6 +98,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 {
 const $=id=>document.getElementById(id);
+if(/\/preview\//.test(location.pathname)){const l=$('pvLink');l.textContent='Open live app';l.href='../';const pb=document.createElement('div');pb.style.cssText='background:#f7871f;color:#1a1a1a;text-align:center;padding:8px;font-size:15px';pb.innerHTML='<b>PREVIEW</b> admin page';document.body.prepend(pb)}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const view=v=>['vLoading','vSignin','vNoAdmin','vSetup','vAdmin'].forEach(k=>$(k).hidden=k!==v);
 const cfg=window.FB_CONFIG;

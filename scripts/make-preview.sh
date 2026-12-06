@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Copy the live app into preview/ (admins-only test copy).
+# The preview has no manifest or service worker, so it is never installed or cached.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p preview
+cp index.html auth-gate.js admin.html fb-config.js icon-192.png preview/
+mkdir -p preview/img preview/fb
+cp img/* preview/img/
+cp fb/* preview/fb/
+echo "Preview refreshed from the live app."

@@ -9,6 +9,7 @@
   const mmss = sec => { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
   const fx = PEG.fx;
   const now = () => Date.now();
+  const clock = t => { const d = new Date(S.start + t * 1000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
   // ---------- styles ----------
   const css = document.createElement('style');
@@ -52,7 +53,7 @@
 .cbStat{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin-top:10px}
 .cbStat div{background:var(--panel);border-radius:10px;padding:8px 10px;font-size:14px}.cbStat b{display:block;font-size:20px}
 .cbLog{max-height:240px;overflow:auto;font-size:15px;margin:0;padding:0;list-style:none}
-.cbLog li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.cbLog time{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.6em}
+.cbLog li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.cbLog time{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.4em}
 .cbRes{display:grid;gap:10px;margin-top:10px}
 .cbRes .cbCard{background:var(--panel)}
 .cbChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -285,7 +286,7 @@ body.cbDocked{padding-bottom:76px}
     root.innerHTML = `<div class="cb">
       ${w ? '' : `<div class="cbWarn"><b>No weight entered: doses can't be shown.</b> <label>kg <input id="cbW" inputmode="decimal" placeholder="e.g. 12"></label></div>`}
       <div class="cbClock" id="cbClock">
-        <div class="cbRow"><span class="cbSmall">Code time <b id="cbTotal">0:00</b></span><span class="cbSmall" id="cbCyc"></span></div>
+        <div class="cbRow"><span class="cbSmall">Started <b>${clock(0)}</b> · Code time <b id="cbTotal">0:00</b></span><span class="cbSmall" id="cbCyc"></span></div>
         <div class="cbRow"><span class="cbBig" id="cbTimer">0:00</span><span class="cbPhase" id="cbPhase"></span></div>
         <div class="cbProg"><i id="cbBar"></i></div>
         <div class="cbBtns">${S.active ? `<button type="button" class="cbB" data-a="mute">${S.mute ? '🔇 Sound off' : '🔊 Sound on'}</button><button type="button" class="cbB" data-a="end">■ End code</button>` : `<button type="button" class="cbB" data-a="start">▶ New code</button>`}${S.rosc && S.active ? '<button type="button" class="cbB" data-a="rearrest">Re-arrest: restart CPR</button>' : ''}</div>
@@ -304,13 +305,13 @@ body.cbDocked{padding-bottom:76px}
       </div>
       <div class="cbCard"><h3>High-quality CPR</h3><ul style="margin:0;padding-left:20px;font-size:15px">
         <li>Rate 100–120 per minute; full chest recoil; pauses under 10 seconds.</li>
-        <li><b>Infants (under 1 year):</b> depth at least ⅓ of the chest, about 4 cm. Two thumbs with hands encircling the chest (2 rescuers), or 2 fingers or the heel of one hand (alone). Check the pulse at the brachial artery.</li>
+        <li><b>Infants (under 1 year):</b> depth at least ⅓ of the chest, about 4 cm. Use the <b>two-thumb encircling-hands technique</b>, or the <b>heel of one hand</b> if you cannot encircle the chest. The 2-finger technique is no longer recommended. Check the pulse at the brachial artery.</li>
         <li><b>Children (1 year to puberty):</b> depth at least ⅓ of the chest, about 5 cm. Heel of one or two hands. Check the pulse at the carotid or femoral artery.</li>
         <li><b>Adolescents:</b> 5–6 cm.</li>
         <li>${S.airway ? 'Advanced airway: 1 breath every 2–3 seconds (20–30 per minute) with continuous compressions.' : 'No advanced airway: 15 compressions to 2 breaths (two rescuers); 30:2 if alone.'}</li>
         <li>Switch compressors every 2 minutes (the timer tells you when).</li></ul></div>
       ${searchCard()}
-      <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${mmss(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
+      <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
         <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
       <p class="small">Decision support only. Follow PALS 2025, your hospital protocol and the code leader.</p></div>`;
     bindStatic(); tick();
@@ -338,7 +339,7 @@ body.cbDocked{padding-bottom:76px}
     else if (a === 'end') endCode();
     else if (a === 'mute') { S.mute = !S.mute; save(); renderAll(); }
     else if (a === 'rearrest') reArrest();
-    else if (a === 'copy') { const txt = 'Code Blue log\n' + S.log.slice().reverse().map(x => mmss(x.t) + '  ' + x.text).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; }, () => { b.textContent = 'Copy not allowed'; }); }
+    else if (a === 'copy') { const txt = 'Code Blue log, started ' + new Date(S.start).toLocaleDateString() + ' ' + clock(0) + '\n' + S.log.slice().reverse().map(x => clock(x.t) + '  ' + x.text).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; }, () => { b.textContent = 'Copy not allowed'; }); }
     else act(a);
   });
   root.addEventListener('change', e => { const c = e.target.closest('input[data-k]'); if (!c) return; S.done[c.dataset.k] = c.checked; save(); c.closest('li').className = c.checked ? 'done' : ''; });
@@ -374,14 +375,14 @@ body.cbDocked{padding-bottom:76px}
     clock.className = 'cbClock' + (phase === 'cpr' ? '' : ' ' + phase);
     ph.textContent = phase === 'cpr' ? (S.rhythm ? 'CPR: push hard and fast' : 'CPR: check the rhythm') : phase === 'pre' ? '⚡ PRE-CHARGE · next compressor ready' : phase === 'cd' ? 'Switching in ' + Math.ceil(CYCLE - c) : 'RHYTHM CHECK';
     dock.className = 'cbDock' + (phase === 'cpr' ? '' : ' ' + phase); dock.querySelector('#cbDT').textContent = mmss(Math.min(c, CYCLE)); dock.querySelector('#cbDP').textContent = ph.textContent; dock.querySelector('#cbDS').innerHTML = 'Cycle ' + S.cycle + '<br>Code ' + mmss(el());
-    if (phase === 'pre' && S.preFor !== S.cycle) { S.preFor = S.cycle; beep(660, 180, 2); buzz([150, 80, 150]); log(`1:45 in cycle ${S.cycle}: pre-charge the defibrillator; next compressor ready.`); renderLogOnly(); }
+    if (phase === 'pre' && S.preFor !== S.cycle) { S.preFor = S.cycle; beep(660, 180, 2); buzz([150, 80, 150]); log(`Cycle ${S.cycle}, 1:45: pre-charge the defibrillator; next compressor ready.`); renderLogOnly(); }
     if (phase === 'chk' && S.chkFor !== S.cycle) { S.chkFor = S.cycle; beep(440, 700, 1); buzz([400]); }
     S.awaiting = phase === 'chk';
     if (phase === 'cd') { const n = Math.ceil(CYCLE - c); if (n !== lastSec) { beep(990, 120, 1); buzz(80); lastSec = n; } if (paneVisible()) showOverlay('cd', n); else showOverlay(''); }
     else if (phase === 'chk') { if (paneVisible()) showOverlay('chk', 0, c - CYCLE); else showOverlay(''); }
     else showOverlay('');
   }
-  function renderLogOnly() { const l = root.querySelector('#cbLog'); if (l) l.innerHTML = S.log.map(x => `<li><time>${mmss(x.t)}</time><span>${esc(x.text)}</span></li>`).join(''); }
+  function renderLogOnly() { const l = root.querySelector('#cbLog'); if (l) l.innerHTML = S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join(''); }
   setInterval(tick, 250);
   let lastW = null;
   window.addEventListener('peg:calc', () => { const w = W(); if (w !== lastW) { lastW = w; renderAll(); } });

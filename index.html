@@ -187,6 +187,38 @@ summary{cursor:pointer;font-weight:700}
 @media(max-width:600px){table.stack,.stack tbody{display:block;width:100%}.stack td>*{min-width:0}.tag{white-space:normal}.seg{font-size:11px;padding:8px 1px}.seg em{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 2px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;font-weight:600;flex:none}.stack td:not(.d){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.stack .val{text-align:right;min-width:0}.stack td.n{white-space:normal}.stack td .c{display:block}.stack td.d{display:block}.stack td.d::before{content:none}.grp td{display:block}.grp td::before{content:none}}
 @media(prefers-reduced-motion:reduce){.mark{transition:none}}
 @media(max-width:600px){.kv{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kv b{font-size:18px;white-space:normal}.kv div{padding:8px}}
+
+/* ---------- professional look ---------- */
+:root{--page:#eef1f5;--card:#ffffff;--brand:#14213d;--brand2:#1f3a68;--shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0e1114;--card:#171b20;--shadow:0 1px 2px rgba(0,0,0,.4)}}
+:root[data-theme=dark]{--page:#0e1114;--card:#171b20;--shadow:0 1px 2px rgba(0,0,0,.4)}
+body{background:var(--page)}
+.apphdr{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:18px max(5vw,16px,env(safe-area-inset-left,0px)) 20px}
+.hdrin{display:flex;align-items:center;gap:14px}
+.hdrin img{width:52px;height:52px;border-radius:13px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.apphdr h1{color:#fff;font-size:clamp(22px,5.4vw,34px);margin:0;line-height:1.1}
+.apphdr p{margin:3px 0 0;font-size:14px;color:#c9d3e3}
+.toparea{padding-top:16px}
+.panel{background:var(--card);border:0;border-radius:16px;box-shadow:var(--shadow)}
+.panel label{color:var(--ink)}
+input,select{border:1px solid #cfd6df;border-radius:10px;background:var(--card)}
+input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px rgba(31,58,104,.18)}
+.chips button{background:#f4f6f9;border-color:#e1e6ec;font-weight:500}
+.chips button:hover{border-color:#1f3a68;background:#eaf0f8}
+.btn{background:var(--card)}
+.card{border:0;border-radius:16px;box-shadow:var(--shadow)}
+.tabs{background:var(--page)}
+.tabs button{background:var(--card);border-color:transparent;box-shadow:var(--shadow)}
+.tabs button[aria-selected=true]{box-shadow:none}
+.subtabs{background:var(--card);border:0;box-shadow:var(--shadow)}
+.scroll table.stack{background:var(--card);border-radius:14px;box-shadow:var(--shadow)}
+.list{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:4px 14px}
+.cbCard,.arStep,.site,.io-needle{background:var(--card);box-shadow:var(--shadow);border-color:transparent}
+.alert{border-radius:14px}
+.gate{background:linear-gradient(180deg,var(--brand) 0,var(--brand2) 42%,var(--page) 42%)}
+.bar:empty{display:none}
+.gcard{border:0;box-shadow:0 8px 30px rgba(16,24,40,.18)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips button{background:#1d2228;border-color:#2c3136}:root:not([data-theme=light]) input,:root:not([data-theme=light]) select{border-color:#3a4048}}
 </style>
 </head><body>
 
@@ -270,8 +302,11 @@ summary{cursor:pointer;font-weight:700}
 <div id="appRoot" hidden>
 <div class="bar" id="bar"></div>
 
-<section class="band"><div class="wrap">
-  <h1>Pediatric Emergency Guide</h1>
+<header class="apphdr"><div class="wrap hdrin">
+  <img src="icon-192.png" alt="" width="52" height="52">
+  <div><h1>Pediatric Emergency Guide</h1><p>Resuscitation, drug doses and equipment by weight</p></div>
+</div></header>
+<section class="band toparea"><div class="wrap">
   <div class="install" id="install" hidden>
     <img src="icon-192.png" alt="">
     <p id="installText"><b>Install this app</b> on your phone for one-tap access. It works offline.</p>
@@ -354,7 +389,7 @@ summary{cursor:pointer;font-weight:700}
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px">App version 1.1 · 6 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 1.2 · 6 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>

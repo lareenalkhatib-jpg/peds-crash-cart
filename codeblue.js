@@ -39,6 +39,7 @@
 @keyframes cbPulse{50%{opacity:.6}}
 .cbCard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
 .cbCard h3{margin:0 0 8px;font-size:19px}
+.cbRhMini{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;font-size:17px}.cbRhMini .cbB{flex:none;min-height:40px}
 .cbRh{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:8px}
 .cbRh button{font:inherit;font-weight:700;font-size:16px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .cbRh button.sel{border-color:#b42318;background:#b42318;color:#fff}
@@ -189,7 +190,7 @@ body.cbDocked{padding-bottom:76px}
     if (shockable(S.rhythm)) {
       const n = S.shocks + 1;
       if (S.shockCycle !== S.cycle) items.push(['shock', `⚡ Shock ${n} now: ${W() ? '<b class="d">' + joules(n) + '</b>' : '(enter weight)'}. Then resume CPR immediately; no pulse check.`, true]);
-      else items.push(['shockdone', `Shock ${S.shocks} given. CPR continues; no pulse check.`]);
+      else items.push(['shockdone', `✓ Shock ${S.shocks} given. Resume CPR immediately; no pulse check.`]);
       items.push(['cpr', 'High-quality CPR for 2 minutes. Minimise pauses.']);
       if (!S.access) items.push(['acc', 'Get IV or IO access (see the IO tab).']);
       if (S.shocks >= 2 && epiDue) items.push(['epi', `💉 Epinephrine ${D(e, '0.01 mg/kg')} IV/IO (1:10,000), then every 3–5 min.`, true]);
@@ -281,7 +282,7 @@ body.cbDocked{padding-bottom:76px}
         <p class="small">Decision support only. Follow PALS 2025, your hospital protocol and the code leader.</p></div>`;
       bindStatic(); return;
     }
-    const items = todo();
+    const items = todo(); if (S.shockCycle === S.cycle) S.done.shockdone = true; { const given = !!(S.epi.length && !dueEpi()); S.done.epiw = given; if (!shockable(S.rhythm)) S.done.epi = given; }
     const sinceEpi = S.epi.length ? el() - S.epi[S.epi.length - 1] : null;
     root.innerHTML = `<div class="cb">
       ${w ? '' : `<div class="cbWarn"><b>No weight entered: doses can't be shown.</b> <label>kg <input id="cbW" inputmode="decimal" placeholder="e.g. 12"></label></div>`}
@@ -291,14 +292,14 @@ body.cbDocked{padding-bottom:76px}
         <div class="cbProg"><i id="cbBar"></i></div>
         <div class="cbBtns">${S.active ? `<button type="button" class="cbB" data-a="mute">${S.mute ? '🔇 Sound off' : '🔊 Sound on'}</button><button type="button" class="cbB" data-a="end">■ End code</button>` : `<button type="button" class="cbB" data-a="start">▶ New code</button>`}${S.rosc && S.active ? '<button type="button" class="cbB" data-a="rearrest">Re-arrest: restart CPR</button>' : ''}</div>
       </div>
-      <div class="cbCard"><h3>Rhythm now${S.rhythm ? ': ' + RH[S.rhythm] : ''}</h3>${rhButtons(S.rhythm)}
-        <form class="cbType" id="cbTypeF"><input id="cbTypeI" placeholder="Or type the rhythm (e.g. VF, PEA, asystole)" autocomplete="off" aria-label="Type the rhythm"><button type="submit" class="cbB" style="flex:none">Set</button></form><div class="small" id="cbTypeMsg"></div></div>
-      <div class="cbCard"><h3>${S.rosc ? 'After ROSC: do now' : 'This cycle: do now'}</h3>
+      ${S.rhythm && !rhOpen ? `<div class="cbCard cbRhMini"><span>Rhythm: <b>${RH[S.rhythm]}</b></span><button type="button" class="cbB" data-a="chgrh">Change</button></div>` : `<div class="cbCard"><h3>Rhythm now${S.rhythm ? ': ' + RH[S.rhythm] : ''}</h3>${rhButtons(S.rhythm)}
+        <form class="cbType" id="cbTypeF"><input id="cbTypeI" placeholder="Or type the rhythm (e.g. VF, PEA, asystole)" autocomplete="off" aria-label="Type the rhythm"><button type="submit" class="cbB" style="flex:none">Set</button></form><div class="small" id="cbTypeMsg"></div></div>`}
+      <div class="cbCard" id="cbDo"><h3>${S.rosc ? 'After ROSC: do now' : 'This cycle: do now'}</h3>
         <ul class="cbTodo">${items.map(([k, t, hot]) => `<li class="${S.done[k] ? 'done' : hot ? 'now' : ''}"><input type="checkbox" data-k="${k}" ${S.done[k] ? 'checked' : ''} aria-label="Done"><span>${t}</span></li>`).join('')}</ul>
         <div class="cbBtns" style="margin-top:12px" id="cbActs">
-          ${showShock() ? `<button type="button" class="cbB red ${dueShock() ? 'due' : ''}" data-a="shock">⚡ Shock given${S.shocks ? ' (' + S.shocks + ')' : ''}</button>` : ''}
-          ${showEpi() ? `<button type="button" class="cbB ${dueEpi() ? 'due' : ''}" data-a="epi">💉 Epi given${S.epi.length ? ' (' + S.epi.length + ')' : ''}</button>` : ''}
-          ${showAA() ? `<button type="button" class="cbB ${dueAA() ? 'due' : ''}" data-a="amio" ${S.amio < 3 ? '' : 'disabled'}>Amiodarone (${S.amio}/3)</button><button type="button" class="cbB ${dueAA() ? 'due' : ''}" data-a="lido">Lidocaine${S.lido ? ' (' + S.lido + ')' : ''}</button>` : ''}
+          ${showShock() ? (dueShock() ? `<button type="button" class="cbB red due" data-a="shock">⚡ Shock ${S.shocks + 1}: tap when given</button>` : `<button type="button" class="cbB on" data-a="shock">✓ Shock ${S.shocks} given</button>`) : ''}
+          ${showEpi() ? (dueEpi() ? `<button type="button" class="cbB due" data-a="epi">💉 Epi ${S.epi.length + 1}: tap when given</button>` : `<button type="button" class="cbB on" data-a="epi">✓ Epi ${S.epi.length} given</button>`) : ''}
+          ${showAA() ? `<button type="button" class="cbB ${dueAA() ? 'due' : S.amio ? 'on' : ''}" data-a="amio" ${S.amio < 3 ? '' : 'disabled'}>Amiodarone (${S.amio}/3)</button><button type="button" class="cbB ${dueAA() ? 'due' : S.lido ? 'on' : ''}" data-a="lido">Lidocaine${S.lido ? ' (' + S.lido + ')' : ''}</button>` : ''}
           ${S.active ? `<button type="button" class="cbB ${S.access ? 'on' : ''}" data-a="access">${S.access ? '✓ ' : ''}IV/IO in</button><button type="button" class="cbB ${S.airway ? 'on' : ''}" data-a="airway">${S.airway ? '✓ ' : ''}Advanced airway</button>` : ''}
         </div>
         <div class="cbStat">${showEpi() || S.epi.length ? `<div>Last epinephrine<b id="cbEpi">${S.epi.length ? '' : 'Not given'}</b></div>` : ''}${showShock() ? `<div>Next shock<b>${joules(S.shocks + 1) || 'enter weight'}</b></div>` : ''}${showEpi() ? `<div>Epinephrine dose<b>${epi() ? fx(epi().mg) + ' mg = ' + fx(epi().ml) + ' mL' : '—'}</b></div>` : ''}${showAA() ? `<div>Amiodarone dose<b>${amio() ? fx(amio().mg) + ' mg = ' + fx(amio().ml) + ' mL' : '—'}</b></div>` : ''}</div>
@@ -327,26 +328,39 @@ body.cbDocked{padding-bottom:76px}
     if (wI) wI.addEventListener('change', () => { const main = document.getElementById('w'); main.value = wI.value; main.dispatchEvent(new Event('input')); });
     const q = root.querySelector('#cbQ'); if (q) { q.value = lastQ; q.addEventListener('input', () => { lastQ = q.value; search(q.value); }); search(lastQ); }
     const f = root.querySelector('#cbTypeF');
-    if (f) f.addEventListener('submit', e => { e.preventDefault(); const v = root.querySelector('#cbTypeI').value; const r = parseRhythm(v); const m = root.querySelector('#cbTypeMsg'); if (!r) { m.textContent = 'Not recognised. Try VF, VT, PEA, asystole or ROSC.'; return; } setRhythm(r, S.awaiting); });
+    if (f) f.addEventListener('submit', e => { e.preventDefault(); const v = root.querySelector('#cbTypeI').value; const r = parseRhythm(v); const m = root.querySelector('#cbTypeMsg'); if (!r) { m.textContent = 'Not recognised. Try VF, VT, PEA, asystole or ROSC.'; return; } rhOpen = false; setRhythm(r, S.awaiting); goDo(); });
   }
-  let lastQ = '';
+  let lastQ = '', rhOpen = false;
+  const goDo = () => setTimeout(() => { const d = root.querySelector('#cbDo'); if (!d) return; let off = 8; ['bar', 'tabs'].forEach(id => { const el = document.getElementById(id); if (el && getComputedStyle(el).position === 'sticky') off += el.getBoundingClientRect().height; }); window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - off, behavior: 'smooth' }); }, 50);
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.rh) { setRhythm(b.dataset.rh, S.awaiting); return; }
+    if (b.dataset.rh) { rhOpen = false; setRhythm(b.dataset.rh, S.awaiting); goDo(); return; }
     if (b.dataset.q) { lastQ = b.dataset.q.toLowerCase().replace('high potassium', 'potassium high').replace('low glucose', 'glucose'); const q = root.querySelector('#cbQ'); q.value = lastQ; search(lastQ); return; }
     const a = b.dataset.a; if (!a) return;
     if (a === 'start') { if (S.active && !confirm('Start a new code? The current log will be cleared.')) return; startCode(); }
     else if (a === 'end') endCode();
     else if (a === 'mute') { S.mute = !S.mute; save(); renderAll(); }
     else if (a === 'rearrest') reArrest();
+    else if (a === 'chgrh') { rhOpen = true; renderAll(); }
     else if (a === 'copy') { const txt = 'Code Blue log, started ' + new Date(S.start).toLocaleDateString() + ' ' + clock(0) + '\n' + S.log.slice().reverse().map(x => clock(x.t) + '  ' + x.text).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; }, () => { b.textContent = 'Copy not allowed'; }); }
     else act(a);
   });
-  root.addEventListener('change', e => { const c = e.target.closest('input[data-k]'); if (!c) return; S.done[c.dataset.k] = c.checked; save(); c.closest('li').className = c.checked ? 'done' : ''; });
+  root.addEventListener('change', e => {
+    const c = e.target.closest('input[data-k]'); if (!c) return;
+    const k = c.dataset.k;
+    if (c.checked && S.active) {
+      // ticking an action item records it (and it goes into the log)
+      if (k === 'shock' && dueShock()) { S.done.shockdone = true; act('shock'); return; }
+      if (k === 'epi' && dueEpi()) { act('epi'); return; }
+      if (/^amio\d/.test(k) && dueAA()) { act('amio'); return; }
+      if (k === 'acc' && !S.access) { S.done.acc = true; act('access'); return; }
+    }
+    S.done[k] = c.checked; save(); c.closest('li').className = c.checked ? 'done' : '';
+  });
 
   // ---------- full-screen countdown and rhythm check ----------
   const ov = document.createElement('div'); ov.className = 'cbOv'; ov.hidden = true; ov.setAttribute('role', 'alertdialog'); document.body.appendChild(ov);
-  ov.addEventListener('click', e => { const b = e.target.closest('button[data-rh]'); if (b) { ov.hidden = true; setRhythm(b.dataset.rh, true); } });
+  ov.addEventListener('click', e => { const b = e.target.closest('button[data-rh]'); if (b) { ov.hidden = true; rhOpen = false; setRhythm(b.dataset.rh, true); goDo(); } });
   function showOverlay(kind, n, over) {
     if (kind === 'cd') { ov.hidden = false; ov.innerHTML = `<h2>Get ready to switch</h2><div class="n">${n}</div><p>Next compressor in position. Defibrillator charged.</p>`; }
     else if (kind === 'chk') {
@@ -363,7 +377,8 @@ body.cbDocked{padding-bottom:76px}
     const showDock = S.active && paneVisible(); dock.hidden = !showDock; document.body.classList.toggle('cbDocked', showDock);
     if (!S.active) { clock.className = 'cbClock'; ph.textContent = 'Code ended'; total.textContent = mmss(S.log.length ? S.log[0].t : 0); showOverlay(''); return; }
     total.textContent = mmss(el());
-    const eb = root.querySelector('#cbActs [data-a=epi]'); if (eb) eb.classList.toggle('due', dueEpi());
+    const eb = root.querySelector('#cbActs [data-a=epi]'); if (eb && eb.classList.contains('on') && dueEpi()) { renderAll(); return; }
+    const ew = root.querySelector('.cbTodo input[data-k=epiw], .cbTodo input[data-k=epi]'); if (ew && ew.checked && dueEpi()) { renderAll(); return; }
     const epiEl = root.querySelector('#cbEpi'); if (epiEl && S.epi.length) { const s = el() - S.epi[S.epi.length - 1]; epiEl.textContent = mmss(s) + ' ago' + (s >= 180 ? ' · DUE' : ''); }
     if (S.rosc) { clock.className = 'cbClock rosc'; tim.textContent = 'ROSC'; ph.textContent = 'Post-arrest care'; bar.style.width = '100%'; cyc.textContent = ''; showOverlay(''); dock.className = 'cbDock rosc'; dock.querySelector('#cbDT').textContent = 'ROSC'; dock.querySelector('#cbDP').textContent = 'Post-arrest care'; dock.querySelector('#cbDS').textContent = 'Code ' + mmss(el()); return; }
     const c = (now() - S.cycleStart) / 1000;

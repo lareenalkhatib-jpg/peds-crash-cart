@@ -1,0 +1,177 @@
+// Resuscitation sub-tabs: Code Blue | Tachycardia | Bradycardia (PALS "with a pulse" algorithms).
+(function () {
+  const PEG = window.PEG; if (!PEG) return;
+  const fx = PEG.fx;
+  const $ = id => document.getElementById(id);
+  const W = () => (PEG.cur && PEG.cur.w) || null;
+  const M = () => (PEG.cur && PEG.cur.m != null ? PEG.cur.m : null);
+  const KEY = 'pegResusSub';
+
+  // ---------- styles ----------
+  const css = document.createElement('style');
+  css.textContent = `
+.subtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+.subtabs button{font:inherit;font-size:15px;font-weight:700;min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);cursor:pointer;padding:4px 2px}
+.subtabs button[aria-selected=true]{background:#b42318;color:#fff}
+.tabs .cbtab .rs{display:none}
+@media(max-width:380px){.tabs .cbtab .rl{display:none}.tabs .cbtab .rs{display:inline}.subtabs button{font-size:13px}}
+.ar{display:grid;gap:12px}
+.arW{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:2px solid #b42318;background:var(--warnbg);border-radius:12px;padding:10px 14px;font-size:15px}
+.arW.ok{border-color:var(--line);background:var(--panel)}
+.arW input{font:inherit;font-size:19px;width:6em;padding:8px 10px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink)}
+.arStep{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.arStep h3{margin:0 0 8px;font-size:18px;display:flex;gap:10px;align-items:center}
+.arN{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#111418;color:#fff;font-size:15px;flex:none}
+.arStep ul{margin:0;padding-left:20px}.arStep li{margin-bottom:6px;font-size:16px}
+.arQ{font-weight:700;font-size:17px;margin:2px 0 8px}
+.arChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.arChoice button{font:inherit;font-weight:700;font-size:16px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:6px}
+.arChoice button[aria-pressed=true]{background:#111418;color:#fff;border-color:#111418}
+.arChoice button.red[aria-pressed=true]{background:#b42318;border-color:#b42318}
+.arDose{display:grid;gap:8px}
+.arDose div{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:16px}
+.arDose b.v{display:block;font-size:19px;margin-top:2px;white-space:normal;overflow-wrap:anywhere}
+.arDose div,.arStep{min-width:0;overflow-wrap:anywhere}
+.arDose .urgent{background:var(--warnbg);border-left:5px solid #b42318}
+.arNote{font-size:14px;color:var(--mute);margin:8px 0 0}
+.arTbl{width:100%;border-collapse:collapse;font-size:15px}.arTbl th,.arTbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.arTbl th{font-size:13px;color:var(--mute)}
+`;
+  document.head.appendChild(css);
+
+  // ---------- sub-tab switching ----------
+  const subs = ['code', 'tachy', 'brady'];
+  function showSub(k) {
+    document.querySelectorAll('#subtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.s === k)));
+    subs.forEach(x => { $('sub-' + x).hidden = x !== k; });
+    try { localStorage.setItem(KEY, k); } catch (e) {}
+  }
+  $('subtabs').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) showSub(b.dataset.s); });
+  try { const k = localStorage.getItem(KEY); if (subs.includes(k)) showSub(k); } catch (e) {}
+
+  // ---------- dose helpers ----------
+  const mgml = (mg, conc) => `${fx(mg)} mg = ${fx(mg / conc)} mL`;
+  const J = (perKg) => { const w = W(); return w ? Math.round(Math.min(perKg * w, 200)) + ' J' : perKg + ' J/kg'; };
+  function epi() { const w = W(); return w ? mgml(Math.min(0.01 * w, 1), 0.1) + ' of 0.1 mg/mL (1:10,000)' : '0.01 mg/kg = 0.1 mL/kg of 0.1 mg/mL'; }
+  function atro() {
+    const w = W(); if (!w) return '0.02 mg/kg (min 0.1 mg, max single dose 0.5 mg)';
+    const mg = Math.min(Math.max(0.02 * w, 0.1), 0.5);
+    return `${fx(mg)} mg = ${fx(mg / 0.1)} mL of 0.1 mg/mL, or ${fx(mg / 0.5)} mL of the 0.5 mg/mL ampoule`;
+  }
+  function aden(n) { const w = W(); const k = n === 1 ? 0.1 : 0.2, max = n === 1 ? 6 : 12; return w ? mgml(Math.min(k * w, max), 3) + ' (3 mg/mL)' : `${k} mg/kg (max ${max} mg)`; }
+  function amio() { const w = W(); return w ? mgml(Math.min(5 * w, 300), 50) + ' (50 mg/mL), diluted in D5W, over 20–60 min' : '5 mg/kg (max 300 mg) over 20–60 min'; }
+  function proc() { const w = W(); return w ? `${fx(Math.min(15 * w, 1000))} mg over 30–60 min` : '15 mg/kg over 30–60 min'; }
+  const sinusMax = () => { const m = M(); return m != null && m < 12 ? 220 : 180; };
+
+  function weightBox() {
+    const w = W();
+    return `<div class="arW${w ? ' ok' : ''}"><label>${w ? 'Weight' : '<b>Enter weight for doses:</b>'} <input class="arWI" inputmode="decimal" placeholder="e.g. 12" value="${w ? fx(w) : ''}" aria-label="Weight in kg"> kg</label></div>`;
+  }
+
+  // ---------- Bradycardia ----------
+  let bComp = null, bVagal = false;
+  function brady() {
+    const w = W();
+    const steps = [];
+    steps.push(`<div class="arStep"><h3><span class="arN">1</span>Assess and support</h3><ul>
+      <li>Identify and treat the underlying cause. <b>Hypoxia is the most common cause in children.</b></li>
+      <li>Maintain the airway; give oxygen; assist breathing if needed.</li>
+      <li>Cardiac monitor, blood pressure, pulse oximetry.</li>
+      <li>IV or IO access (see the IO tab).</li>
+      <li>12-lead ECG if it does not delay treatment.</li></ul></div>`);
+    steps.push(`<div class="arStep"><h3><span class="arN">2</span>Cardiopulmonary compromise?</h3>
+      <p class="arNote" style="margin:0 0 8px">Low blood pressure, acutely altered mental status, or signs of shock.</p>
+      <div class="arChoice"><button type="button" class="red" data-b="yes" aria-pressed="${bComp === true}">Yes</button><button type="button" data-b="no" aria-pressed="${bComp === false}">No</button></div>
+      ${bComp === false ? `<ul><li>Support ABCs, give oxygen, observe closely.</li><li>Look for and treat the cause.</li><li>Consider expert consultation.</li></ul>` : ''}
+      ${bComp === true ? `<div class="arDose"><div class="urgent"><b>Heart rate under 60/min despite oxygen and ventilation?</b><b class="v">Start CPR</b></div></div>` : ''}</div>`);
+    if (bComp === true) {
+      steps.push(`<div class="arStep"><h3><span class="arN">3</span>Bradycardia persists</h3><div class="arDose">
+        <div class="urgent">💉 <b>Epinephrine</b> IV/IO, repeat every 3–5 min<b class="v">${epi()}</b></div>
+        <div><b>Atropine</b> if increased vagal tone or primary AV block. May repeat once.<b class="v">${atro()}</b>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:15px"><input type="checkbox" data-b="vagal" ${bVagal ? 'checked' : ''} style="width:22px;height:22px"> Vagal cause or AV block suspected</label></div>
+        <div><b>Consider pacing</b> (transthoracic or transvenous). Get expert help.</div>
+        <div><b>Treat the underlying cause.</b></div></div></div>`);
+      steps.push(`<div class="arStep"><h3><span class="arN">4</span>If pulseless arrest develops</h3><ul><li>Go to <b>Code Blue</b> (first sub-tab) and start the cardiac arrest pathway.</li></ul>
+        <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-goto="code">Open Code Blue</button></div></div>`);
+    }
+    steps.push(`<div class="arStep"><h3>Common causes to look for</h3><ul>
+      <li>Hypoxia</li><li>Hypothermia</li><li>Head injury (raised intracranial pressure)</li><li>Heart block</li><li>Toxins / poisoning (e.g. beta blockers, calcium-channel blockers, digoxin)</li><li>Heart transplant</li></ul></div>`);
+    return `<div class="ar">${weightBox()}${steps.join('')}<p class="arNote">Based on the PALS bradycardia-with-a-pulse algorithm (AHA/AAP 2025). Follow your hospital protocol and the team leader.</p></div>`;
+  }
+
+  // ---------- Tachycardia ----------
+  let tQRS = null, tNarrow = null, tComp = null;
+  function tachy() {
+    const out = [];
+    out.push(`<div class="arStep"><h3><span class="arN">1</span>Assess and support</h3><ul>
+      <li>Identify and treat the underlying cause.</li>
+      <li>Maintain the airway; give oxygen; assist breathing if needed.</li>
+      <li>Cardiac monitor, blood pressure, pulse oximetry.</li>
+      <li>IV or IO access; 12-lead ECG if possible.</li></ul></div>`);
+    out.push(`<div class="arStep"><h3><span class="arN">2</span>QRS width</h3>
+      <div class="arChoice"><button type="button" data-t="qrs:narrow" aria-pressed="${tQRS === 'narrow'}">Narrow<br><small>≤ 0.09 s</small></button><button type="button" data-t="qrs:wide" aria-pressed="${tQRS === 'wide'}">Wide<br><small>&gt; 0.09 s</small></button></div></div>`);
+    if (tQRS === 'narrow') {
+      out.push(`<div class="arStep"><h3><span class="arN">3</span>Sinus tachycardia or SVT?</h3>
+        <table class="arTbl"><tr><th></th><th>Probable sinus tachycardia</th><th>Probable SVT</th></tr>
+        <tr><td>P waves</td><td>Present, normal</td><td>Absent or abnormal</td></tr>
+        <tr><td>Heart rate</td><td>Variable</td><td>Not variable; changes abruptly</td></tr>
+        <tr><td>Rate</td><td>${M() != null && M() < 12 ? 'Infant usually < 220/min' : 'Child usually < 180/min'}</td><td>${M() != null && M() < 12 ? 'Infant usually ≥ 220/min' : 'Child usually ≥ 180/min'}</td></tr>
+        <tr><td>History</td><td>Fever, pain, dehydration, blood loss</td><td>Vague, non-specific</td></tr></table>
+        <div class="arChoice" style="margin-top:10px"><button type="button" data-t="nar:sinus" aria-pressed="${tNarrow === 'sinus'}">Sinus tachycardia</button><button type="button" class="red" data-t="nar:svt" aria-pressed="${tNarrow === 'svt'}">SVT</button></div>
+        ${tNarrow === 'sinus' ? '<div class="arDose"><div><b>Search for and treat the cause</b> (fever, pain, hypovolaemia, hypoxia, anxiety). Do not try to slow the rate with drugs or shocks.</div></div>' : ''}</div>`);
+    }
+    const needComp = tQRS === 'wide' || (tQRS === 'narrow' && tNarrow === 'svt');
+    if (needComp) {
+      out.push(`<div class="arStep"><h3><span class="arN">${tQRS === 'wide' ? 3 : 4}</span>Cardiopulmonary compromise?</h3>
+        <p class="arNote" style="margin:0 0 8px">Low blood pressure, acutely altered mental status, or signs of shock.</p>
+        <div class="arChoice"><button type="button" class="red" data-t="comp:yes" aria-pressed="${tComp === true}">Yes</button><button type="button" data-t="comp:no" aria-pressed="${tComp === false}">No</button></div></div>`);
+    }
+    if (needComp && tComp !== null) {
+      const n = tQRS === 'wide' ? 4 : 5;
+      const svt = tQRS === 'narrow';
+      let body = '';
+      if (tComp) {
+        body = `<div class="urgent">⚡ <b>Synchronised cardioversion</b>: sedate if possible, but do not delay<b class="v">First ${J(0.5)}–${J(1)} (0.5–1 J/kg)</b>If not effective: <b>${J(2)}</b> (2 J/kg)</div>
+          ${svt ? `<div>If IV/IO access is <b>already in place</b>, adenosine may be tried first:<b class="v">1st: ${aden(1)}</b><b class="v">2nd: ${aden(2)}</b>Rapid push with an immediate 5–10 mL NS flush.</div>`
+                : `<div>If the rhythm is <b>regular and the QRS monomorphic</b>, adenosine may be considered:<b class="v">1st: ${aden(1)}</b></div>`}
+          <div>Get expert help.</div>`;
+      } else {
+        body = svt
+          ? `<div><b>Vagal manoeuvres</b> first (do not delay drugs): ${M() != null && M() < 12 ? 'infant: ice-cold water / ice bag to the face for 15–30 s, without blocking the airway.' : 'child: blow through a blocked straw or into a syringe (Valsalva), or ice to the face.'}</div>
+             <div class="urgent">💉 <b>Adenosine</b> IV/IO, rapid push with an immediate 5–10 mL NS flush (two-syringe technique)<b class="v">1st: ${aden(1)}</b><b class="v">2nd: ${aden(2)}</b></div>
+             <div>If adenosine fails: <b>expert consultation</b>, then consider <b>amiodarone</b> <b class="v">${amio()}</b>or <b>procainamide</b> ${proc()} (not on the crash cart). Do not routinely give both.</div>
+             <div>If unstable at any point: synchronised cardioversion ${J(0.5)}–${J(1)}, then ${J(2)}.</div>`
+          : `<div><b>Expert consultation</b> is advised.</div>
+             <div>If the rhythm is <b>regular and the QRS monomorphic</b>, consider <b>adenosine</b>:<b class="v">1st: ${aden(1)}</b><b class="v">2nd: ${aden(2)}</b></div>
+             <div>Consider <b>amiodarone</b> <b class="v">${amio()}</b>or <b>procainamide</b> ${proc()} (not on the crash cart). Do not routinely give both.</div>
+             <div>If unstable at any point: synchronised cardioversion ${J(0.5)}–${J(1)}, then ${J(2)}.</div>`;
+      }
+      out.push(`<div class="arStep"><h3><span class="arN">${n}</span>${tComp ? 'Treat now' : 'Treatment'}${svt ? ' (SVT)' : ' (wide-complex, possible VT)'}</h3><div class="arDose">${body}</div></div>`);
+    }
+    out.push(`<div class="arStep"><h3>If pulseless arrest develops</h3><ul><li>Go to <b>Code Blue</b> and start the cardiac arrest pathway.</li></ul>
+      <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-goto="code">Open Code Blue</button></div></div>`);
+    return `<div class="ar">${weightBox()}${out.join('')}<p class="arNote">Based on the PALS tachycardia-with-a-pulse algorithm (AHA/AAP 2025). Follow your hospital protocol and the team leader.</p></div>`;
+  }
+
+  // ---------- render + events ----------
+  function render() { $('bradyRoot').innerHTML = brady(); $('tachyRoot').innerHTML = tachy(); }
+  function onClick(e) {
+    const g = e.target.closest('[data-goto]'); if (g) { showSub(g.dataset.goto); window.scrollTo({ top: $('subtabs').getBoundingClientRect().top + scrollY - 120 }); return; }
+    const b = e.target.closest('button[data-b]');
+    if (b) { bComp = b.dataset.b === 'yes'; render(); return; }
+    const t = e.target.closest('button[data-t]');
+    if (t) {
+      const [k, v] = t.dataset.t.split(':');
+      if (k === 'qrs') { tQRS = v; tNarrow = null; tComp = null; }
+      if (k === 'nar') { tNarrow = v; tComp = null; }
+      if (k === 'comp') tComp = v === 'yes';
+      render();
+    }
+  }
+  function onChange(e) {
+    if (e.target.matches('input[data-b=vagal]')) { bVagal = e.target.checked; return; }
+    if (e.target.matches('.arWI')) { const main = $('w'); main.value = e.target.value; main.dispatchEvent(new Event('input')); }
+  }
+  ['bradyRoot', 'tachyRoot'].forEach(id => { $(id).addEventListener('click', onClick); $(id).addEventListener('change', onChange); });
+  window.addEventListener('peg:calc', render);
+  render();
+})();

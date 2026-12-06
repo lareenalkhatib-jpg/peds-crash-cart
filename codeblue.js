@@ -150,6 +150,18 @@ body.cbDocked{padding-bottom:76px}
     save(); renderAll();
   }
 
+  // ---------- which actions apply now ----------
+  const sinceEpiS = () => S.epi.length ? el() - S.epi[S.epi.length - 1] : null;
+  const arrest = () => S.active && !S.rosc && !!S.rhythm;
+  const showShock = () => arrest() && shockable(S.rhythm);
+  const showEpi = () => arrest() && (!shockable(S.rhythm) || S.shocks >= 2);
+  const showAA = () => arrest() && shockable(S.rhythm) && S.shocks >= 3;
+  const dueShock = () => showShock() && S.shockCycle !== S.cycle;
+  const dueEpi = () => showEpi() && (S.epi.length === 0 || sinceEpiS() >= 180);
+  // antiarrhythmic: first dose after the 3rd shock, then after every 2nd shock (max 3 amiodarone doses)
+  const aaSlots = () => Math.min(3, Math.ceil((S.shocks - 2) / 2));
+  const dueAA = () => showAA() && S.amio < 3 && (S.amio + S.lido) < aaSlots();
+
   // ---------- guidance for this cycle ----------
   function todo() {
     const items = [];
@@ -181,9 +193,7 @@ body.cbDocked{padding-bottom:76px}
       if (!S.access) items.push(['acc', 'Get IV or IO access (see the IO tab).']);
       if (S.shocks >= 2 && epiDue) items.push(['epi', `💉 Epinephrine ${D(e, '0.01 mg/kg')} IV/IO (1:10,000), then every 3–5 min.`, true]);
       else if (S.shocks >= 2) items.push(['epiw', `Epinephrine given ${mmss(sinceEpi)} ago. Next dose due in ${mmss(180 - sinceEpi)}: ${D(e, '0.01 mg/kg')}.`]);
-      else items.push(['epiw', 'Epinephrine after the 2nd shock, then every 3–5 min.']);
-      if (S.shocks >= 3 && S.amio < 3) items.push(['amio', `Amiodarone ${D(a, '5 mg/kg')} (dose ${S.amio + 1} of 3), <i>or</i> lidocaine ${D(l, '1 mg/kg')}.`, S.amio === 0 && S.lido === 0]);
-      else if (S.shocks < 3) items.push(['amiow', 'Amiodarone or lidocaine after the 3rd shock.']);
+      if (S.shocks >= 3 && S.amio < 3 && dueAA()) items.push(['amio' + (S.amio + S.lido), `Amiodarone ${D(a, '5 mg/kg')} (dose ${S.amio + 1} of 3), <i>or</i> lidocaine ${D(l, '1 mg/kg')}.`, true]);
       items.push(['air', S.airway ? 'Advanced airway in: 1 breath every 2–3 s, continuous compressions. Check ETCO₂.' : 'Consider an advanced airway; use capnography.']);
       items.push(['hs', 'Think of reversible causes (H’s and T’s). Use the search below.']);
     } else {
@@ -272,7 +282,6 @@ body.cbDocked{padding-bottom:76px}
     }
     const items = todo();
     const sinceEpi = S.epi.length ? el() - S.epi[S.epi.length - 1] : null;
-    const epiDue = S.active && !S.rosc && S.rhythm && (!shockable(S.rhythm) || S.shocks >= 2) && (S.epi.length === 0 || sinceEpi >= 180);
     root.innerHTML = `<div class="cb">
       ${w ? '' : `<div class="cbWarn"><b>No weight entered: doses can't be shown.</b> <label>kg <input id="cbW" inputmode="decimal" placeholder="e.g. 12"></label></div>`}
       <div class="cbClock" id="cbClock">
@@ -285,15 +294,13 @@ body.cbDocked{padding-bottom:76px}
         <form class="cbType" id="cbTypeF"><input id="cbTypeI" placeholder="Or type the rhythm (e.g. VF, PEA, asystole)" autocomplete="off" aria-label="Type the rhythm"><button type="submit" class="cbB" style="flex:none">Set</button></form><div class="small" id="cbTypeMsg"></div></div>
       <div class="cbCard"><h3>${S.rosc ? 'After ROSC: do now' : 'This cycle: do now'}</h3>
         <ul class="cbTodo">${items.map(([k, t, hot]) => `<li class="${S.done[k] ? 'done' : hot ? 'now' : ''}"><input type="checkbox" data-k="${k}" ${S.done[k] ? 'checked' : ''} aria-label="Done"><span>${t}</span></li>`).join('')}</ul>
-        <div class="cbBtns" style="margin-top:12px">
-          <button type="button" class="cbB ${shockable(S.rhythm) ? 'red' : ''}" data-a="shock" ${S.active ? '' : 'disabled'}>⚡ Shock given${S.shocks ? ' (' + S.shocks + ')' : ''}</button>
-          <button type="button" class="cbB ${epiDue ? 'due' : ''}" data-a="epi" ${S.active ? '' : 'disabled'}>💉 Epi given${S.epi.length ? ' (' + S.epi.length + ')' : ''}</button>
-          <button type="button" class="cbB" data-a="amio" ${S.active && S.amio < 3 ? '' : 'disabled'}>Amiodarone (${S.amio}/3)</button>
-          <button type="button" class="cbB" data-a="lido" ${S.active ? '' : 'disabled'}>Lidocaine${S.lido ? ' (' + S.lido + ')' : ''}</button>
-          <button type="button" class="cbB ${S.access ? 'on' : ''}" data-a="access" ${S.active ? '' : 'disabled'}>${S.access ? '✓ ' : ''}IV/IO in</button>
-          <button type="button" class="cbB ${S.airway ? 'on' : ''}" data-a="airway" ${S.active ? '' : 'disabled'}>${S.airway ? '✓ ' : ''}Advanced airway</button>
+        <div class="cbBtns" style="margin-top:12px" id="cbActs">
+          ${showShock() ? `<button type="button" class="cbB red ${dueShock() ? 'due' : ''}" data-a="shock">⚡ Shock given${S.shocks ? ' (' + S.shocks + ')' : ''}</button>` : ''}
+          ${showEpi() ? `<button type="button" class="cbB ${dueEpi() ? 'due' : ''}" data-a="epi">💉 Epi given${S.epi.length ? ' (' + S.epi.length + ')' : ''}</button>` : ''}
+          ${showAA() ? `<button type="button" class="cbB ${dueAA() ? 'due' : ''}" data-a="amio" ${S.amio < 3 ? '' : 'disabled'}>Amiodarone (${S.amio}/3)</button><button type="button" class="cbB ${dueAA() ? 'due' : ''}" data-a="lido">Lidocaine${S.lido ? ' (' + S.lido + ')' : ''}</button>` : ''}
+          ${S.active ? `<button type="button" class="cbB ${S.access ? 'on' : ''}" data-a="access">${S.access ? '✓ ' : ''}IV/IO in</button><button type="button" class="cbB ${S.airway ? 'on' : ''}" data-a="airway">${S.airway ? '✓ ' : ''}Advanced airway</button>` : ''}
         </div>
-        <div class="cbStat"><div>Last epinephrine<b id="cbEpi">${S.epi.length ? '' : 'Not given'}</b></div><div>Next shock<b>${shockable(S.rhythm) || S.shocks ? (joules(S.shocks + 1) || 'enter weight') : 'Not needed'}</b></div><div>Epinephrine dose<b>${epi() ? fx(epi().mg) + ' mg = ' + fx(epi().ml) + ' mL' : '—'}</b></div></div>
+        <div class="cbStat">${showEpi() || S.epi.length ? `<div>Last epinephrine<b id="cbEpi">${S.epi.length ? '' : 'Not given'}</b></div>` : ''}${showShock() ? `<div>Next shock<b>${joules(S.shocks + 1) || 'enter weight'}</b></div>` : ''}${showEpi() ? `<div>Epinephrine dose<b>${epi() ? fx(epi().mg) + ' mg = ' + fx(epi().ml) + ' mL' : '—'}</b></div>` : ''}${showAA() ? `<div>Amiodarone dose<b>${amio() ? fx(amio().mg) + ' mg = ' + fx(amio().ml) + ' mL' : '—'}</b></div>` : ''}</div>
       </div>
       <div class="cbCard"><h3>High-quality CPR</h3><ul style="margin:0;padding-left:20px;font-size:15px">
         <li>Rate 100–120 per minute; full chest recoil; pauses under 10 seconds.</li>
@@ -355,6 +362,7 @@ body.cbDocked{padding-bottom:76px}
     const showDock = S.active && paneVisible(); dock.hidden = !showDock; document.body.classList.toggle('cbDocked', showDock);
     if (!S.active) { clock.className = 'cbClock'; ph.textContent = 'Code ended'; total.textContent = mmss(S.log.length ? S.log[0].t : 0); showOverlay(''); return; }
     total.textContent = mmss(el());
+    const eb = root.querySelector('#cbActs [data-a=epi]'); if (eb) eb.classList.toggle('due', dueEpi());
     const epiEl = root.querySelector('#cbEpi'); if (epiEl && S.epi.length) { const s = el() - S.epi[S.epi.length - 1]; epiEl.textContent = mmss(s) + ' ago' + (s >= 180 ? ' · DUE' : ''); }
     if (S.rosc) { clock.className = 'cbClock rosc'; tim.textContent = 'ROSC'; ph.textContent = 'Post-arrest care'; bar.style.width = '100%'; cyc.textContent = ''; showOverlay(''); dock.className = 'cbDock rosc'; dock.querySelector('#cbDT').textContent = 'ROSC'; dock.querySelector('#cbDP').textContent = 'Post-arrest care'; dock.querySelector('#cbDS').textContent = 'Code ' + mmss(el()); return; }
     const c = (now() - S.cycleStart) / 1000;

@@ -399,7 +399,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px">App version 1.4 · 6 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 1.5 · 6 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -669,7 +669,7 @@ function calc(){
     <div><b>${t.unct}</b><span>ETT uncuffed</span></div>
     <div><b>${w<3?'None labelled':w<40?'<i class="dot" style="background:#e8679b"></i>Pink 15 mm':'<i class="dot" style="background:#2f7fd1"></i>Blue 25 mm'}</b><span>IO needle${w<3?' (under 3 kg)':''} · see IO tab</span></div>
     <div><b>${Math.round(Math.min(20*w,1000))} mL</b><span>Fluid bolus (20 mL/kg)</span></div>
-    <div><b>${Math.round(Math.min(2*w,200))} J</b><span>First shock (2 J/kg)</span></div>
+    <div><b>${Math.round(2*w)} J</b><span>First shock (2 J/kg)</span></div>
     <div><b>${Math.round(Math.min(0.5*w,200))}–${Math.round(Math.min(1*w,200))} J</b><span>Synchronized cardioversion (0.5–1 J/kg)</span></div>
    </div>${notes.length?`<div class="note">${notes.map(esc).join('<br>')}</div>`:''}`;
 
@@ -707,7 +707,8 @@ function calc(){
   $('eq').tBodies[0].innerHTML=E.map(r=>`<tr><td class="d" data-l="Item"><b>${r[0]}</b></td><td data-l="Calculated"><span class="val">${r[1]}</span></td><td data-l="${esc(d.n)} drawer"><span class="val">${r[2]}</span></td></tr>`).join('');
 
   const J=f=>Math.round(Math.min(f*w,200))+' J';
-  $('defib').innerHTML=[['1st shock (2 J/kg)',J(2)],['2nd shock (4 J/kg)',J(4)],['Later shocks (4–10 J/kg)',`${J(4)} – ${J(10)}`],['Synchronised cardioversion (0.5–1 J/kg)',`${J(0.5)} – ${J(1)}`],['Cardioversion repeat (2 J/kg)',J(2)]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Shocks are capped at 200 J biphasic, the adult dose.</span></li>';
+  const JD=f=>Math.round(f*w)+' J';
+  $('defib').innerHTML=[['1st shock (2 J/kg)',JD(2)],['2nd shock (4 J/kg)',JD(4)],['3rd shock (6 J/kg)',JD(6)],['4th shock (8 J/kg)',JD(8)],['5th shock and after (10 J/kg, maximum)',JD(10)],['Synchronised cardioversion (0.5–1 J/kg)',`${J(0.5)} – ${J(1)}`],['Cardioversion repeat (2 J/kg)',J(2)]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Defibrillation: 2, 4, 6, 8, then 10 J/kg (maximum). If a dose is higher than your defibrillator can deliver, use its maximum.</span></li>';
 
   renderIO(w,m);
   PEG.cur={w,m};window.dispatchEvent(new Event('peg:calc'));

@@ -24,7 +24,7 @@
 .cbSI input{font:inherit;font-size:20px;width:100%;max-width:7em;padding:10px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink)}
 .cbGo{flex:1 1 10em;font-size:20px;min-height:58px;background:#1e7a3c!important;border-color:#1e7a3c!important;color:#fff!important}
 .cbClock{border-radius:16px;padding:16px;background:#111418;color:#fff;display:grid;gap:10px}
-.cbClock.pre{background:#f7871f;color:#111}.cbClock.cd,.cbClock.chk{background:#b42318}.cbClock.rosc{background:#1e7a3c}
+.cbClock.pre{background:#f8b4b4;color:#111}.cbClock.cd,.cbClock.chk{background:#b42318}.cbClock.rosc{background:#1e7a3c}
 .cbRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .cbBig{font-size:clamp(56px,16vw,92px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .cbPhase{font-size:20px;font-weight:700}
@@ -66,7 +66,7 @@
 .cbOv .cbRh button.shk{background:#ffe1c2}
 .cbOv p{margin:0;font-size:17px}
 .cbDock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#111418;color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px));padding-bottom:max(10px,env(safe-area-inset-bottom,0px));box-shadow:0 -2px 8px rgba(0,0,0,.25)}
-.cbDock.pre{background:#f7871f;color:#111}.cbDock.cd,.cbDock.chk{background:#b42318}.cbDock.rosc{background:#1e7a3c}
+.cbDock.pre{background:#f8b4b4;color:#111}.cbDock.cd,.cbDock.chk{background:#b42318}.cbDock.rosc{background:#1e7a3c}
 .cbDock .t{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em}
 .cbDock .p{flex:1;font-weight:700;font-size:16px;line-height:1.2}
 .cbDock .s{font-size:13px;opacity:.85;text-align:right;white-space:nowrap}
@@ -80,7 +80,7 @@ body.cbDocked{padding-bottom:76px}
 
   // ---------- state ----------
   let S = load() || fresh();
-  function fresh() { return { active: false, start: 0, cycleStart: 0, cycle: 0, rhythm: null, awaiting: false, rosc: false, shocks: 0, shockCycle: 0, preFor: 0, chkFor: 0, epi: [], amio: 0, lido: 0, access: false, airway: false, log: [], done: {}, mute: false }; }
+  function fresh() { return { active: false, start: 0, cycleStart: 0, cycle: 0, rhythm: null, awaiting: false, rosc: false, shocks: 0, shockCycle: 0, epiCycle: 0, aaCycle: 0, preFor: 0, chkFor: 0, epi: [], amio: 0, lido: 0, access: false, airway: false, log: [], done: {}, mute: false }; }
   function load() { try { const x = JSON.parse(localStorage.getItem(KEY)); return x && x.active && now() - x.start < 4 * 3600e3 ? x : null; } catch (e) { return null; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   const el = () => (now() - S.start) / 1000;
@@ -92,7 +92,8 @@ body.cbDocked{padding-bottom:76px}
   function epi() { const w = W(); if (!w) return null; const mg = Math.min(0.01 * w, 1); return { mg, ml: mg / 0.1 }; }
   function amio() { const w = W(); if (!w) return null; const mg = Math.min(5 * w, 300); return { mg, ml: mg / 50 }; }
   function lido() { const w = W(); if (!w) return null; const mg = Math.min(w, 100); return { mg, ml: mg / 20 }; }
-  function joules(n) { const w = W(); if (!w) return null; if (n <= 1) return Math.round(Math.min(2 * w, 200)) + ' J'; if (n === 2) return Math.round(Math.min(4 * w, 200)) + ' J'; return Math.round(Math.min(4 * w, 200)) + '–' + Math.round(Math.min(10 * w, 200)) + ' J'; }
+  const jkg = n => Math.min(2 * Math.max(n, 1), 10);
+  function joules(n) { const w = W(); if (!w) return null; return Math.round(jkg(n) * w) + ' J (' + jkg(n) + ' J/kg)'; }
   const D = (o, k) => o ? `<b class="d">${fx(o.mg)} mg = ${fx(o.ml)} mL</b>` : `<b class="d">${k} (enter weight)</b>`;
 
   const RH = { VF: 'VF', pVT: 'Pulseless VT', PEA: 'PEA', ASY: 'Asystole', ROSC: 'ROSC (pulse back)' };
@@ -143,10 +144,10 @@ body.cbDocked{padding-bottom:76px}
   function reArrest() { S.rosc = false; S.rhythm = null; S.awaiting = false; S.cycle += 1; S.cycleStart = now(); S.done = {}; log('Re-arrest. CPR restarted.'); save(); renderAll(); }
   function act(k) {
     if (!S.active) return;
-    if (k === 'shock') { S.shocks += 1; S.shockCycle = S.cycle; log(`Shock ${S.shocks} given${W() ? ' (' + joules(S.shocks) + ')' : ''}. Resume CPR now.`); }
-    if (k === 'epi') { S.epi.push(el()); const e = epi(); log(`Epinephrine dose ${S.epi.length}${e ? ': ' + fx(e.mg) + ' mg (' + fx(e.ml) + ' mL)' : ''}`); }
-    if (k === 'amio') { if (S.amio >= 3) return; S.amio += 1; const a = amio(); log(`Amiodarone dose ${S.amio}${a ? ': ' + fx(a.mg) + ' mg (' + fx(a.ml) + ' mL)' : ''}`); }
-    if (k === 'lido') { S.lido += 1; const l = lido(); log(`Lidocaine dose ${S.lido}${l ? ': ' + fx(l.mg) + ' mg (' + fx(l.ml) + ' mL)' : ''}`); }
+    if (k === 'shock') { S.shocks += 1; S.shockCycle = S.cycle; log(`Shock ${S.shocks} given${W() ? ': ' + joules(S.shocks) : ''}. Resume CPR now.`); }
+    if (k === 'epi') { S.epiCycle = S.cycle; S.epi.push(el()); const e = epi(); log(`Epinephrine dose ${S.epi.length}${e ? ': ' + fx(e.mg) + ' mg (' + fx(e.ml) + ' mL)' : ''}`); }
+    if (k === 'amio') { if (S.amio >= 3) return; S.aaCycle = S.cycle; S.amio += 1; const a = amio(); log(`Amiodarone dose ${S.amio}${a ? ': ' + fx(a.mg) + ' mg (' + fx(a.ml) + ' mL)' : ''}`); }
+    if (k === 'lido') { S.aaCycle = S.cycle; S.lido += 1; const l = lido(); log(`Lidocaine dose ${S.lido}${l ? ': ' + fx(l.mg) + ' mg (' + fx(l.ml) + ' mL)' : ''}`); }
     if (k === 'access') { S.access = !S.access; log(S.access ? 'IV/IO access in place.' : 'IV/IO access lost.'); }
     if (k === 'airway') { S.airway = !S.airway; log(S.airway ? 'Advanced airway placed: 1 breath every 2–3 s, continuous compressions.' : 'Advanced airway removed: back to 15:2.'); }
     save(); renderAll();
@@ -159,10 +160,12 @@ body.cbDocked{padding-bottom:76px}
   const showEpi = () => arrest() && (!shockable(S.rhythm) || S.shocks >= 2);
   const showAA = () => arrest() && shockable(S.rhythm) && S.shocks >= 3;
   const dueShock = () => showShock() && S.shockCycle !== S.cycle;
-  const dueEpi = () => showEpi() && (S.epi.length === 0 || sinceEpiS() >= 180);
+  const shockedNow = () => S.shockCycle === S.cycle;
+  const dueEpi = () => showEpi() && (shockable(S.rhythm)
+    ? shockedNow() && S.shocks % 2 === 0 && S.epiCycle !== S.cycle && S.aaCycle !== S.cycle
+    : (S.epi.length === 0 || sinceEpiS() >= 180));
   // antiarrhythmic: first dose after the 3rd shock, then after every 2nd shock (max 3 amiodarone doses)
-  const aaSlots = () => Math.min(3, Math.ceil((S.shocks - 2) / 2));
-  const dueAA = () => showAA() && S.amio < 3 && (S.amio + S.lido) < aaSlots();
+  const dueAA = () => showAA() && shockedNow() && S.shocks % 2 === 1 && S.aaCycle !== S.cycle && S.epiCycle !== S.cycle && S.amio < 3;
 
   // ---------- guidance for this cycle ----------
   function todo() {
@@ -193,9 +196,14 @@ body.cbDocked{padding-bottom:76px}
       else items.push(['shockdone', `✓ Shock ${S.shocks} given. Resume CPR immediately; no pulse check.`]);
       items.push(['cpr', 'High-quality CPR for 2 minutes. Minimise pauses.']);
       if (!S.access) items.push(['acc', 'Get IV or IO access (see the IO tab).']);
-      if (S.shocks >= 2 && epiDue) items.push(['epi', `💉 Epinephrine ${D(e, '0.01 mg/kg')} IV/IO (1:10,000), then every 3–5 min.`, true]);
-      else if (S.shocks >= 2) items.push(['epiw', `Epinephrine given ${mmss(sinceEpi)} ago. Next dose due in ${mmss(180 - sinceEpi)}: ${D(e, '0.01 mg/kg')}.`]);
-      if (S.shocks >= 3 && S.amio < 3 && dueAA()) items.push(['amio' + (S.amio + S.lido), `Amiodarone ${D(a, '5 mg/kg')} (dose ${S.amio + 1} of 3), <i>or</i> lidocaine ${D(l, '1 mg/kg')}.`, true]);
+      if (dueEpi()) items.push(['epi', `💉 Epinephrine ${D(e, '0.01 mg/kg')} IV/IO (1:10,000) now, after shock ${S.shocks}.`, true]);
+      else if (dueAA()) items.push(['amio' + (S.amio + S.lido), `Amiodarone ${D(a, '5 mg/kg')} (dose ${S.amio + 1} of 3), <i>or</i> lidocaine ${D(l, '1 mg/kg')}, now after shock ${S.shocks}.`, true]);
+      if (S.shocks >= 2 && S.epiCycle === S.cycle) items.push(['epiw', `✓ Epinephrine given after shock ${S.shocks}. Next drug after shock ${S.shocks + 1}: amiodarone or lidocaine.`]);
+      if (S.shocks >= 3 && S.aaCycle === S.cycle) items.push(['aaw', `✓ Antiarrhythmic given after shock ${S.shocks}. Next drug after shock ${S.shocks + 1}: epinephrine.`]);
+      if (S.shocks >= 1 && !dueEpi() && !dueAA() && S.epiCycle !== S.cycle && S.aaCycle !== S.cycle) {
+        const nx = S.shockCycle === S.cycle ? S.shocks + 1 : S.shocks + 1;
+        items.push(['nextdrug', nx < 2 ? 'Epinephrine after shock 2.' : nx % 2 === 0 ? `Next drug: epinephrine, after shock ${nx}.` : `Next drug: amiodarone or lidocaine, after shock ${nx}.`]);
+      }
       items.push(['air', S.airway ? 'Advanced airway in: 1 breath every 2–3 s, continuous compressions. Check ETCO₂.' : 'Consider an advanced airway; use capnography.']);
       items.push(['hs', 'Think of reversible causes (H’s and T’s). Use the search below.']);
     } else {
@@ -282,7 +290,7 @@ body.cbDocked{padding-bottom:76px}
         <p class="small">Decision support only. Follow PALS 2025, your hospital protocol and the code leader.</p></div>`;
       bindStatic(); return;
     }
-    const items = todo(); if (S.shockCycle === S.cycle) S.done.shockdone = true; { const given = !!(S.epi.length && !dueEpi()); S.done.epiw = given; if (!shockable(S.rhythm)) S.done.epi = given; }
+    const items = todo(); if (S.shockCycle === S.cycle) S.done.shockdone = true; { const given = !!(S.epi.length && !dueEpi()); if (!shockable(S.rhythm)) S.done.epi = given; S.done.epiw = shockable(S.rhythm) ? S.epiCycle === S.cycle : given; S.done.aaw = S.aaCycle === S.cycle; }
     const sinceEpi = S.epi.length ? el() - S.epi[S.epi.length - 1] : null;
     root.innerHTML = `<div class="cb">
       ${w ? '' : `<div class="cbWarn"><b>No weight entered: doses can't be shown.</b> <label>kg <input id="cbW" inputmode="decimal" placeholder="e.g. 12"></label></div>`}

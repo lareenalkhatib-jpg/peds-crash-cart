@@ -34,7 +34,9 @@
 .arDose div,.arStep{min-width:0;overflow-wrap:anywhere}
 .arDose .urgent{background:var(--warnbg);border-left:5px solid #b42318}
 .arNote{font-size:14px;color:var(--mute);margin:8px 0 0}
-.arTbl{width:100%;border-collapse:collapse;font-size:15px}.arTbl th,.arTbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.arTbl th{font-size:13px;color:var(--mute)}
+.arTbl{width:100%;border-collapse:collapse;font-size:15px}
+.arTbl th,.arTbl td{overflow-wrap:normal;word-break:normal;hyphens:manual}
+.arTbl td:first-child{white-space:nowrap;font-weight:600;padding-left:2px}.arTbl th,.arTbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.arTbl th{font-size:13px;color:var(--mute)}
 `;
   document.head.appendChild(css);
 

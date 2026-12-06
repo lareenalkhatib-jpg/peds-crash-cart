@@ -1,0 +1,373 @@
+// Code Blue: live pediatric cardiac-arrest assistant (2-minute CPR cycles, rhythm-based prompts).
+(function () {
+  const root = document.getElementById('cbRoot');
+  if (!root || !window.PEG) return;
+  const PEG = window.PEG;
+  const CYCLE = 120, PRE = 105, CD = 115;           // seconds: cycle length, pre-charge prompt, countdown start
+  const KEY = 'pegCodeBlue';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const mmss = sec => { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+  const fx = PEG.fx;
+  const now = () => Date.now();
+
+  // ---------- styles ----------
+  const css = document.createElement('style');
+  css.textContent = `
+.cb{display:grid;gap:14px}
+.cbWarn{border:2px solid #b42318;background:var(--warnbg);border-radius:12px;padding:12px 14px;font-size:15px}
+.cbWarn input{font:inherit;font-size:18px;width:7em;padding:8px 10px;border:1px solid var(--mute);border-radius:8px;margin-left:6px;background:var(--bg);color:var(--ink)}
+.cbClock{border-radius:16px;padding:16px;background:#111418;color:#fff;display:grid;gap:10px}
+.cbClock.pre{background:#f7871f;color:#111}.cbClock.cd,.cbClock.chk{background:#b42318}.cbClock.rosc{background:#1e7a3c}
+.cbRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cbBig{font-size:clamp(56px,16vw,92px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cbPhase{font-size:20px;font-weight:700}
+.cbSmall{font-size:15px;opacity:.9}
+.cbProg{height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}.cbProg i{display:block;height:100%;background:#fff;width:0}
+.cbBtns{display:flex;gap:8px;flex-wrap:wrap}
+.cbB{font:inherit;font-weight:700;font-size:16px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;flex:1 1 auto}
+.cbB.red{background:#b42318;border-color:#b42318;color:#fff}.cbB.go{background:#1e7a3c;border-color:#1e7a3c;color:#fff}
+.cbB.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.cbB.due{background:#b42318;color:#fff;border-color:#b42318;animation:cbPulse 1s infinite}
+.cbB:disabled{opacity:.45}
+.cbClock .cbB{background:rgba(255,255,255,.14);color:inherit;border-color:rgba(255,255,255,.4)}
+@keyframes cbPulse{50%{opacity:.6}}
+.cbCard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.cbCard h3{margin:0 0 8px;font-size:19px}
+.cbRh{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:8px}
+.cbRh button{font:inherit;font-weight:700;font-size:16px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.cbRh button.sel{border-color:#b42318;background:#b42318;color:#fff}
+.cbRh button.shk{border-color:#f7871f}
+.cbType{display:flex;gap:8px;margin-top:10px}.cbType input{flex:1;font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink)}
+.cbTodo{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cbTodo li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:16px}
+.cbTodo li.now{background:var(--warnbg);border-left:5px solid #b42318}
+.cbTodo li.done{opacity:.55;text-decoration:line-through}
+.cbTodo input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:#1e7a3c}
+.cbTodo b.d{white-space:nowrap}
+.cbStat{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin-top:10px}
+.cbStat div{background:var(--panel);border-radius:10px;padding:8px 10px;font-size:14px}.cbStat b{display:block;font-size:20px}
+.cbLog{max-height:240px;overflow:auto;font-size:15px;margin:0;padding:0;list-style:none}
+.cbLog li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.cbLog time{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.6em}
+.cbRes{display:grid;gap:10px;margin-top:10px}
+.cbRes .cbCard{background:var(--panel)}
+.cbChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cbChips button{font:inherit;font-size:14px;padding:6px 10px;min-height:36px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.cbOv{position:fixed;inset:0;z-index:70;background:#b42318;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+.cbOv .n{font-size:min(48vw,260px);font-weight:900;line-height:1}
+.cbOv h2{margin:0;font-size:clamp(24px,7vw,40px)}
+.cbOv .cbRh{width:100%;max-width:520px}.cbOv .cbRh button{background:#fff;color:#111;border-color:#fff;min-height:60px;font-size:18px}
+.cbOv .cbRh button.shk{background:#ffe1c2}
+.cbOv p{margin:0;font-size:17px}
+.cbDock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#111418;color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px));padding-bottom:max(10px,env(safe-area-inset-bottom,0px));box-shadow:0 -2px 8px rgba(0,0,0,.25)}
+.cbDock.pre{background:#f7871f;color:#111}.cbDock.cd,.cbDock.chk{background:#b42318}.cbDock.rosc{background:#1e7a3c}
+.cbDock .t{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em}
+.cbDock .p{flex:1;font-weight:700;font-size:16px;line-height:1.2}
+.cbDock .s{font-size:13px;opacity:.85;text-align:right;white-space:nowrap}
+body.cbDocked{padding-bottom:76px}
+`;
+  document.head.appendChild(css);
+  const dock = document.createElement('div'); dock.className = 'cbDock'; dock.hidden = true; dock.setAttribute('aria-live', 'polite');
+  dock.innerHTML = '<span class="t" id="cbDT">0:00</span><span class="p" id="cbDP"></span><span class="s" id="cbDS"></span>';
+  document.body.appendChild(dock);
+  const paneVisible = () => { const pn = document.getElementById('p-cb'); return pn && !pn.hidden && !document.getElementById('appRoot').hidden; };
+
+  // ---------- state ----------
+  let S = load() || fresh();
+  function fresh() { return { active: false, start: 0, cycleStart: 0, cycle: 0, rhythm: null, awaiting: false, rosc: false, shocks: 0, shockCycle: 0, preFor: 0, chkFor: 0, epi: [], amio: 0, lido: 0, access: false, airway: false, log: [], done: {}, mute: false }; }
+  function load() { try { const x = JSON.parse(localStorage.getItem(KEY)); return x && x.active && now() - x.start < 4 * 3600e3 ? x : null; } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  const el = () => (now() - S.start) / 1000;
+  function log(t) { S.log.unshift({ t: el(), text: t }); save(); }
+
+  // ---------- doses for the current weight ----------
+  const W = () => (PEG.cur && PEG.cur.w) || null;
+  const M = () => (PEG.cur && PEG.cur.m != null ? PEG.cur.m : null);
+  function epi() { const w = W(); if (!w) return null; const mg = Math.min(0.01 * w, 1); return { mg, ml: mg / 0.1 }; }
+  function amio() { const w = W(); if (!w) return null; const mg = Math.min(5 * w, 300); return { mg, ml: mg / 50 }; }
+  function lido() { const w = W(); if (!w) return null; const mg = Math.min(w, 100); return { mg, ml: mg / 20 }; }
+  function joules(n) { const w = W(); if (!w) return null; if (n <= 1) return Math.round(Math.min(2 * w, 200)) + ' J'; if (n === 2) return Math.round(Math.min(4 * w, 200)) + ' J'; return Math.round(Math.min(4 * w, 200)) + '–' + Math.round(Math.min(10 * w, 200)) + ' J'; }
+  const D = (o, k) => o ? `<b class="d">${fx(o.mg)} mg = ${fx(o.ml)} mL</b>` : `<b class="d">${k} (enter weight)</b>`;
+
+  const RH = { VF: 'VF', pVT: 'Pulseless VT', PEA: 'PEA', ASY: 'Asystole', ROSC: 'ROSC (pulse back)' };
+  const shockable = r => r === 'VF' || r === 'pVT';
+  function parseRhythm(t) {
+    t = t.toLowerCase().trim(); if (!t) return null;
+    if (/rosc|pulse back|return|has pulse|got pulse/.test(t)) return 'ROSC';
+    if (/v\s*-?\s*f|fib/.test(t)) return 'VF';
+    if (/v\s*-?\s*t|tach|torsade/.test(t)) return 'pVT';
+    if (/pea|electrical|pulseless elec/.test(t)) return 'PEA';
+    if (/asys|flat|no rhythm|straight/.test(t)) return 'ASY';
+    return null;
+  }
+
+  // ---------- sound / vibration / keep screen on ----------
+  let ac = null, wake = null;
+  function beep(freq, ms, times) {
+    if (S.mute) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    for (let i = 0; i < (times || 1); i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = freq; o.connect(g); g.connect(ac.destination); const t0 = ac.currentTime + i * (ms / 1000 + .12); g.gain.setValueAtTime(.25, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + ms / 1000); o.start(t0); o.stop(t0 + ms / 1000 + .02); }
+  }
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  async function keepAwake() { try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (S.active && document.visibilityState === 'visible') keepAwake(); });
+
+  // ---------- actions ----------
+  function startCode() {
+    S = fresh(); S.active = true; S.start = now(); S.cycleStart = now(); S.cycle = 1; S.mute = false;
+    log('Code started. Start CPR.'); beep(880, 120, 2); keepAwake(); renderAll();
+  }
+  function endCode() {
+    if (!confirm('End this code? The timer stops and the log stays on screen until you start a new code.')) return;
+    log('Code ended.'); S.active = false; save(); try { wake && wake.release(); } catch (e) {} renderAll(); localStorage.removeItem(KEY);
+  }
+  function setRhythm(r, atCheck) {
+    if (!S.active) return;
+    const prev = S.rhythm; S.rhythm = r;
+    if (atCheck || S.awaiting) {
+      log(`Rhythm check ${S.cycle}: ${RH[r]}`);
+      S.awaiting = false; S.done = {};
+      if (r === 'ROSC') { S.rosc = true; log('ROSC. Start post-arrest care.'); }
+      else { S.rosc = false; S.cycle += 1; S.cycleStart = now(); log(`Cycle ${S.cycle}: resume CPR${shockable(r) ? ' after the shock' : ''}.`); }
+    } else if (r !== prev) {
+      log(`Rhythm: ${RH[r]}`);
+      if (r === 'ROSC') { S.rosc = true; S.done = {}; log('ROSC. Start post-arrest care.'); }
+    }
+    save(); renderAll();
+  }
+  function reArrest() { S.rosc = false; S.rhythm = null; S.awaiting = false; S.cycle += 1; S.cycleStart = now(); S.done = {}; log('Re-arrest. CPR restarted.'); save(); renderAll(); }
+  function act(k) {
+    if (!S.active) return;
+    if (k === 'shock') { S.shocks += 1; S.shockCycle = S.cycle; log(`Shock ${S.shocks} given${W() ? ' (' + joules(S.shocks) + ')' : ''}. Resume CPR now.`); }
+    if (k === 'epi') { S.epi.push(el()); const e = epi(); log(`Epinephrine dose ${S.epi.length}${e ? ': ' + fx(e.mg) + ' mg (' + fx(e.ml) + ' mL)' : ''}`); }
+    if (k === 'amio') { if (S.amio >= 3) return; S.amio += 1; const a = amio(); log(`Amiodarone dose ${S.amio}${a ? ': ' + fx(a.mg) + ' mg (' + fx(a.ml) + ' mL)' : ''}`); }
+    if (k === 'lido') { S.lido += 1; const l = lido(); log(`Lidocaine dose ${S.lido}${l ? ': ' + fx(l.mg) + ' mg (' + fx(l.ml) + ' mL)' : ''}`); }
+    if (k === 'access') { S.access = !S.access; log(S.access ? 'IV/IO access in place.' : 'IV/IO access lost.'); }
+    if (k === 'airway') { S.airway = !S.airway; log(S.airway ? 'Advanced airway placed: 1 breath every 2–3 s, continuous compressions.' : 'Advanced airway removed: back to 15:2.'); }
+    save(); renderAll();
+  }
+
+  // ---------- guidance for this cycle ----------
+  function todo() {
+    const items = [];
+    const sinceEpi = S.epi.length ? el() - S.epi[S.epi.length - 1] : null;
+    const epiDue = S.epi.length === 0 || sinceEpi >= 180;
+    const e = epi(), a = amio(), l = lido();
+    if (S.rosc) {
+      return [
+        ['o2', 'Oxygen: aim SpO₂ 94–99%. Avoid too much oxygen.'],
+        ['vent', 'Ventilate to normal CO₂ (check ETCO₂ / blood gas). Avoid over-ventilating.'],
+        ['bp', 'Blood pressure: avoid low BP. Fluids 10–20 mL/kg and/or vasoactive infusion as needed.'],
+        ['glu', 'Check glucose and treat low glucose.'],
+        ['temp', 'Temperature: prevent fever; consider targeted temperature management.'],
+        ['ecg', '12-lead ECG, blood gas, electrolytes; look for the cause.'],
+        ['sz', 'Watch for seizures; plan transfer to PICU.'],
+      ];
+    }
+    if (!S.rhythm) {
+      items.push(['cpr', 'Start high-quality CPR now and attach the monitor/defibrillator pads.', true]);
+      items.push(['rh', 'Check the rhythm: tap it below, or type it.', true]);
+      items.push(['acc', 'Get IV or IO access (see the IO tab).']);
+      return items;
+    }
+    if (shockable(S.rhythm)) {
+      const n = S.shocks + 1;
+      if (S.shockCycle !== S.cycle) items.push(['shock', `⚡ Shock ${n} now: ${W() ? '<b class="d">' + joules(n) + '</b>' : '(enter weight)'}. Then resume CPR immediately; no pulse check.`, true]);
+      else items.push(['shockdone', `Shock ${S.shocks} given. CPR continues; no pulse check.`]);
+      items.push(['cpr', 'High-quality CPR for 2 minutes. Minimise pauses.']);
+      if (!S.access) items.push(['acc', 'Get IV or IO access (see the IO tab).']);
+      if (S.shocks >= 2 && epiDue) items.push(['epi', `💉 Epinephrine ${D(e, '0.01 mg/kg')} IV/IO (1:10,000), then every 3–5 min.`, true]);
+      else if (S.shocks >= 2) items.push(['epiw', `Epinephrine given ${mmss(sinceEpi)} ago. Next dose due in ${mmss(180 - sinceEpi)}: ${D(e, '0.01 mg/kg')}.`]);
+      else items.push(['epiw', 'Epinephrine after the 2nd shock, then every 3–5 min.']);
+      if (S.shocks >= 3 && S.amio < 3) items.push(['amio', `Amiodarone ${D(a, '5 mg/kg')} (dose ${S.amio + 1} of 3), <i>or</i> lidocaine ${D(l, '1 mg/kg')}.`, S.amio === 0 && S.lido === 0]);
+      else if (S.shocks < 3) items.push(['amiow', 'Amiodarone or lidocaine after the 3rd shock.']);
+      items.push(['air', S.airway ? 'Advanced airway in: 1 breath every 2–3 s, continuous compressions. Check ETCO₂.' : 'Consider an advanced airway; use capnography.']);
+      items.push(['hs', 'Think of reversible causes (H’s and T’s). Use the search below.']);
+    } else {
+      items.push(['cpr', 'High-quality CPR for 2 minutes. Minimise pauses.', true]);
+      items.push(['epi', epiDue ? `💉 Epinephrine NOW ${D(e, '0.01 mg/kg')} IV/IO (1:10,000), as early as possible.` : `Epinephrine given ${mmss(sinceEpi)} ago. Next dose due in ${mmss(180 - sinceEpi)} (every 3–5 min): ${D(e, '0.01 mg/kg')}.`, epiDue]);
+      if (!S.access) items.push(['acc', 'Get IV or IO access (see the IO tab).', true]);
+      items.push(['air', S.airway ? 'Advanced airway in: 1 breath every 2–3 s, continuous compressions. Check ETCO₂.' : 'Manage the airway: bag-mask 15:2; consider an advanced airway; use capnography.']);
+      items.push(['hs', `Look for reversible causes (H’s and T’s)${S.rhythm === 'PEA' ? '. PEA often has a treatable cause' : ''}. Use the search below.`]);
+      items.push(['pulse', 'At the rhythm check: check a pulse only if there is an organised rhythm.']);
+    }
+    return items;
+  }
+
+  // ---------- reversible causes + drug search ----------
+  const L = (o, k) => o ? `${fx(o.mg)} mg = ${fx(o.ml)} mL` : `${k} (enter weight)`;
+  const calc = (k, max, conc, unit) => { const w = W(); if (!w) return null; const v = Math.min(k * w, max); return { v, ml: v / conc, unit }; };
+  const Lc = (o, k) => o ? `${fx(o.v)} ${o.unit} = ${fx(o.ml)} mL` : `${k} (enter weight)`;
+  const CAUSES = [
+    { k: 'hyperkalemia hyperkalaemia potassium high k k+ hyper k renal kidney', t: 'Hyperkalaemia (high potassium)', i: () => [
+      `<b>Calcium gluconate 10%</b>: ${Lc(calc(60, 3000, 100, 'mg'), '60 mg/kg = 0.6 mL/kg')} IV/IO (max 3 g). Push in arrest.`,
+      `<b>Sodium bicarbonate</b> 1 mEq/kg: 4.2% ${Lc(calc(1, 50, 0.5, 'mEq'), '2 mL/kg')} (infants), or 8.4% ${Lc(calc(1, 50, 1, 'mEq'), '1 mL/kg')}. Flush the line between calcium and bicarbonate.`,
+      `<b>Insulin with glucose</b>: regular insulin 0.1 unit/kg (max 10 units) with dextrose 0.5 g/kg = D10 ${W() ? fx(Math.min(5 * W(), 250)) + ' mL' : '5 mL/kg'}. Insulin is not on the cart; follow local protocol. Check glucose often.`,
+      'Stop all potassium. After ROSC: salbutamol nebuliser; consider dialysis.'] },
+    { k: 'hypokalemia hypokalaemia potassium low k low k+', t: 'Hypokalaemia (low potassium)', i: () => [
+      'Give potassium per local protocol (not on the crash cart). Check magnesium too.',
+      `If torsades: <b>magnesium sulphate 10%</b> ${Lc(calc(50, 2000, 100, 'mg'), '50 mg/kg')} IV/IO.`] },
+    { k: 'hypoglycemia hypoglycaemia glucose sugar low sugar dextrose', t: 'Hypoglycaemia (low glucose)', i: () => [
+      `<b>Dextrose 10%</b>: ${W() ? fx(Math.min((M() != null && M() < 1 ? 2 : 5) * W(), 250)) + ' mL' : '5 mL/kg (newborn 2 mL/kg)'} IV/IO. Recheck glucose in 15 min.`,
+      'No D10? Mix 1 mL D50 + 4 mL sterile water or NS = 5 mL D10.'] },
+    { k: 'hypovolemia hypovolaemia bleeding haemorrhage hemorrhage dehydration shock fluid volume', t: 'Hypovolaemia (low volume / bleeding)', i: () => [
+      `<b>Isotonic fluid bolus</b> (NS or Ringer's lactate) 20 mL/kg: ${W() ? Math.round(Math.min(20 * W(), 1000)) + ' mL' : '20 mL/kg'}, rapidly. Newborn or heart disease: 10 mL/kg.`,
+      'Bleeding: blood products early; control the bleeding.'] },
+    { k: 'hypoxia hypoxaemia oxygen airway tube dope ventilation', t: 'Hypoxia', i: () => [
+      '100% oxygen; check chest rise and ETCO₂.',
+      'Tube problem? DOPE: Displacement, Obstruction, Pneumothorax, Equipment failure.'] },
+    { k: 'acidosis hydrogen h+ ph bicarbonate bicarb metabolic', t: 'Hydrogen ion (acidosis)', i: () => [
+      'Effective ventilation and CPR first.',
+      `If severe metabolic acidosis or prolonged arrest: <b>sodium bicarbonate</b> 1 mEq/kg: 4.2% ${Lc(calc(1, 50, 0.5, 'mEq'), '2 mL/kg')} or 8.4% ${Lc(calc(1, 50, 1, 'mEq'), '1 mL/kg')}.`] },
+    { k: 'hypothermia cold temperature drowning', t: 'Hypothermia', i: () => ['Measure core temperature; actively rewarm.', 'Follow local hypothermic-arrest protocol for drugs and shocks.'] },
+    { k: 'tension pneumothorax pneumo chest air lung', t: 'Tension pneumothorax', i: () => ['Needle decompression now (2nd intercostal space mid-clavicular line, or 4th–5th space anterior axillary line).', 'Then chest drain.'] },
+    { k: 'tamponade pericardial effusion cardiac', t: 'Cardiac tamponade', i: () => ['Pericardiocentesis (ultrasound-guided if possible).', 'Fluid bolus while preparing.'] },
+    { k: 'toxins poison overdose ingestion opioid morphine fentanyl narcotic naloxone', t: 'Toxins: opioid', i: () => [`<b>Naloxone</b>: ${Lc(calc(0.1, 2, 0.4, 'mg'), '0.1 mg/kg')} IV/IO (max 2 mg). CPR continues.`] },
+    { k: 'toxins tca tricyclic sodium channel amitriptyline overdose wide qrs', t: 'Toxins: tricyclic / sodium-channel blockers', i: () => [`<b>Sodium bicarbonate</b> 1–2 mEq/kg: 8.4% ${Lc(calc(1, 50, 1, 'mEq'), '1 mL/kg')} per 1 mEq/kg. Call poison centre.`] },
+    { k: 'toxins calcium channel blocker amlodipine verapamil nifedipine beta blocker propranolol', t: 'Toxins: calcium-channel or beta blockers', i: () => [`<b>Calcium gluconate 10%</b> ${Lc(calc(60, 3000, 100, 'mg'), '0.6 mL/kg')} IV/IO.`, 'Glucagon or high-dose insulin per toxicology (not on the cart). Call poison centre.'] },
+    { k: 'thrombosis pulmonary embolism pe clot coronary', t: 'Thrombosis (pulmonary or coronary)', i: () => ['Consider thrombolysis per local protocol and specialist advice.'] },
+    { k: 'torsades magnesium polymorphic long qt', t: 'Torsades de pointes', i: () => [`<b>Magnesium sulphate 10%</b> ${Lc(calc(50, 2000, 100, 'mg'), '50 mg/kg')} IV/IO (max 2 g), push in arrest.`] },
+    { k: 'anaphylaxis allergy allergic', t: 'Anaphylaxis', i: () => [`Arrest dose epinephrine IV/IO: ${L(epi(), '0.01 mg/kg')} (1:10,000), every 3–5 min.`, `Fluid bolus 20 mL/kg: ${W() ? Math.round(Math.min(20 * W(), 1000)) + ' mL' : '20 mL/kg'}.`] },
+  ];
+  function drugHits(q) {
+    const w = W(); const out = [];
+    PEG.DRUGS.forEach(g => g.items.forEach(x => {
+      const hay = (x.n + ' ' + x.c + ' ' + PEG.alias(x.n)).toLowerCase();
+      if (!q.split(/\s+/).every(t => hay.includes(t))) return;
+      let line = x.dose;
+      if (w) { let k = x.k; if (x.id === 'dex' && M() != null && M() < 1) k = 0.2; let v = Math.min(Math.max(k * w, x.min || 0), x.max); line = `<b>${fx(v)} ${x.u}</b> = ` + x.p.map(p => `<b>${fx(v / p[0])} mL</b>${p[1] ? ' of ' + p[1] : ''}`).join(' or ') + ` <span class="small">(${x.dose}, max ${fx(x.max)} ${x.u})</span>`; }
+      out.push(`<div class="cbCard"><h3>${esc(x.n)}</h3><div class="small">${esc(x.c)}</div><p style="margin:6px 0 0">${line}</p></div>`);
+    }));
+    return out;
+  }
+  function search(q) {
+    q = q.trim().toLowerCase();
+    const box = root.querySelector('#cbRes'); if (!box) return;
+    if (!q) { box.innerHTML = ''; return; }
+    const words = q.split(/\s+/);
+    const hits = CAUSES.filter(c => words.every(wd => (c.k + ' ' + c.t.toLowerCase()).includes(wd)));
+    const html = hits.map(c => `<div class="cbCard"><h3>${c.t}</h3><ul style="margin:0;padding-left:20px">${c.i().map(x => `<li style="margin-bottom:6px">${x}</li>`).join('')}</ul></div>`).concat(drugHits(q));
+    box.innerHTML = html.length ? html.join('') : `<p class="small">Nothing found for “${esc(q)}”. Try e.g. potassium, glucose, opioid, bleeding, tension.</p>`;
+  }
+
+  // ---------- rendering ----------
+  let lastSec = -1;
+  function rhButtons(sel) {
+    return `<div class="cbRh">${['VF', 'pVT', 'PEA', 'ASY', 'ROSC'].map(r => `<button type="button" data-rh="${r}" class="${shockable(r) ? 'shk ' : ''}${sel === r ? 'sel' : ''}">${RH[r]}${shockable(r) ? ' ⚡' : ''}</button>`).join('')}</div>`;
+  }
+  function renderAll() {
+    const w = W();
+    if (!S.active && !S.log.length) {
+      root.innerHTML = `<div class="cb">
+        ${w ? '' : `<div class="cbWarn"><b>Enter the child's weight first</b> so doses can be calculated: <label>kg <input id="cbW" inputmode="decimal" placeholder="e.g. 12"></label></div>`}
+        <div class="cbClock"><div class="cbPhase">Code Blue assistant</div>
+        <div class="cbSmall">Tap <b>Start code</b> when CPR begins. It runs 2-minute CPR cycles: at 1:45 it reminds you to pre-charge, counts down 5-4-3-2-1, then asks for the rhythm and tells you what to do in the next cycle. Keep this screen open.</div>
+        <div class="cbBtns"><button type="button" class="cbB go" data-a="start" style="background:#1e7a3c;border-color:#1e7a3c;font-size:20px;min-height:60px">▶ Start code</button></div></div>
+        ${searchCard()}
+        <p class="small">Decision support only. Follow PALS 2025, your hospital protocol and the code leader.</p></div>`;
+      bindStatic(); return;
+    }
+    const items = todo();
+    const sinceEpi = S.epi.length ? el() - S.epi[S.epi.length - 1] : null;
+    const epiDue = S.active && !S.rosc && S.rhythm && (!shockable(S.rhythm) || S.shocks >= 2) && (S.epi.length === 0 || sinceEpi >= 180);
+    root.innerHTML = `<div class="cb">
+      ${w ? '' : `<div class="cbWarn"><b>No weight entered: doses can't be shown.</b> <label>kg <input id="cbW" inputmode="decimal" placeholder="e.g. 12"></label></div>`}
+      <div class="cbClock" id="cbClock">
+        <div class="cbRow"><span class="cbSmall">Code time <b id="cbTotal">0:00</b></span><span class="cbSmall" id="cbCyc"></span></div>
+        <div class="cbRow"><span class="cbBig" id="cbTimer">0:00</span><span class="cbPhase" id="cbPhase"></span></div>
+        <div class="cbProg"><i id="cbBar"></i></div>
+        <div class="cbBtns">${S.active ? `<button type="button" class="cbB" data-a="mute">${S.mute ? '🔇 Sound off' : '🔊 Sound on'}</button><button type="button" class="cbB" data-a="end">■ End code</button>` : `<button type="button" class="cbB" data-a="start">▶ New code</button>`}${S.rosc && S.active ? '<button type="button" class="cbB" data-a="rearrest">Re-arrest: restart CPR</button>' : ''}</div>
+      </div>
+      <div class="cbCard"><h3>Rhythm now${S.rhythm ? ': ' + RH[S.rhythm] : ''}</h3>${rhButtons(S.rhythm)}
+        <form class="cbType" id="cbTypeF"><input id="cbTypeI" placeholder="Or type the rhythm (e.g. VF, PEA, asystole)" autocomplete="off" aria-label="Type the rhythm"><button type="submit" class="cbB" style="flex:none">Set</button></form><div class="small" id="cbTypeMsg"></div></div>
+      <div class="cbCard"><h3>${S.rosc ? 'After ROSC: do now' : 'This cycle: do now'}</h3>
+        <ul class="cbTodo">${items.map(([k, t, hot]) => `<li class="${S.done[k] ? 'done' : hot ? 'now' : ''}"><input type="checkbox" data-k="${k}" ${S.done[k] ? 'checked' : ''} aria-label="Done"><span>${t}</span></li>`).join('')}</ul>
+        <div class="cbBtns" style="margin-top:12px">
+          <button type="button" class="cbB ${shockable(S.rhythm) ? 'red' : ''}" data-a="shock" ${S.active ? '' : 'disabled'}>⚡ Shock given${S.shocks ? ' (' + S.shocks + ')' : ''}</button>
+          <button type="button" class="cbB ${epiDue ? 'due' : ''}" data-a="epi" ${S.active ? '' : 'disabled'}>💉 Epi given${S.epi.length ? ' (' + S.epi.length + ')' : ''}</button>
+          <button type="button" class="cbB" data-a="amio" ${S.active && S.amio < 3 ? '' : 'disabled'}>Amiodarone (${S.amio}/3)</button>
+          <button type="button" class="cbB" data-a="lido" ${S.active ? '' : 'disabled'}>Lidocaine${S.lido ? ' (' + S.lido + ')' : ''}</button>
+          <button type="button" class="cbB ${S.access ? 'on' : ''}" data-a="access" ${S.active ? '' : 'disabled'}>${S.access ? '✓ ' : ''}IV/IO in</button>
+          <button type="button" class="cbB ${S.airway ? 'on' : ''}" data-a="airway" ${S.active ? '' : 'disabled'}>${S.airway ? '✓ ' : ''}Advanced airway</button>
+        </div>
+        <div class="cbStat"><div>Last epinephrine<b id="cbEpi">${S.epi.length ? '' : 'Not given'}</b></div><div>Next shock<b>${shockable(S.rhythm) || S.shocks ? (joules(S.shocks + 1) || 'enter weight') : 'Not needed'}</b></div><div>Epinephrine dose<b>${epi() ? fx(epi().mg) + ' mg = ' + fx(epi().ml) + ' mL' : '—'}</b></div></div>
+      </div>
+      <div class="cbCard"><h3>High-quality CPR</h3><ul style="margin:0;padding-left:20px;font-size:15px">
+        <li>Rate 100–120 per minute; full chest recoil; pauses under 10 seconds.</li>
+        <li>Depth at least ⅓ of the chest: ${M() != null && M() < 12 ? 'about 4 cm (infant)' : M() != null && M() >= 144 ? '5–6 cm (adolescent)' : 'about 5 cm (child)'}.</li>
+        <li>${S.airway ? 'Advanced airway: 1 breath every 2–3 seconds (20–30 per minute) with continuous compressions.' : 'No advanced airway: 15 compressions to 2 breaths (two rescuers); 30:2 if alone.'}</li>
+        <li>Switch compressors every 2 minutes (the timer tells you when).</li></ul></div>
+      ${searchCard()}
+      <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${mmss(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
+        <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
+      <p class="small">Decision support only. Follow PALS 2025, your hospital protocol and the code leader.</p></div>`;
+    bindStatic(); tick();
+  }
+  function searchCard() {
+    return `<div class="cbCard"><h3>Search reversible causes and drugs</h3>
+      <div class="cbType" style="margin-top:0"><input id="cbQ" placeholder="e.g. potassium, glucose, opioid, bleeding" autocomplete="off" aria-label="Search causes and drugs"></div>
+      <div class="cbChips">${['High potassium', 'Low glucose', 'Hypovolaemia', 'Hypoxia', 'Acidosis', 'Tension', 'Tamponade', 'Opioid', 'Tricyclic', 'Torsades', 'Hypothermia', 'Anaphylaxis'].map(c => `<button type="button" data-q="${c}">${c}</button>`).join('')}</div>
+      <div class="cbRes" id="cbRes"></div></div>`;
+  }
+  function bindStatic() {
+    const wI = root.querySelector('#cbW');
+    if (wI) wI.addEventListener('change', () => { const main = document.getElementById('w'); main.value = wI.value; main.dispatchEvent(new Event('input')); });
+    const q = root.querySelector('#cbQ'); if (q) { q.value = lastQ; q.addEventListener('input', () => { lastQ = q.value; search(q.value); }); search(lastQ); }
+    const f = root.querySelector('#cbTypeF');
+    if (f) f.addEventListener('submit', e => { e.preventDefault(); const v = root.querySelector('#cbTypeI').value; const r = parseRhythm(v); const m = root.querySelector('#cbTypeMsg'); if (!r) { m.textContent = 'Not recognised. Try VF, VT, PEA, asystole or ROSC.'; return; } setRhythm(r, S.awaiting); });
+  }
+  let lastQ = '';
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.rh) { setRhythm(b.dataset.rh, S.awaiting); return; }
+    if (b.dataset.q) { lastQ = b.dataset.q.toLowerCase().replace('high potassium', 'potassium high').replace('low glucose', 'glucose'); const q = root.querySelector('#cbQ'); q.value = lastQ; search(lastQ); return; }
+    const a = b.dataset.a; if (!a) return;
+    if (a === 'start') { if (S.active && !confirm('Start a new code? The current log will be cleared.')) return; startCode(); }
+    else if (a === 'end') endCode();
+    else if (a === 'mute') { S.mute = !S.mute; save(); renderAll(); }
+    else if (a === 'rearrest') reArrest();
+    else if (a === 'copy') { const txt = 'Code Blue log\n' + S.log.slice().reverse().map(x => mmss(x.t) + '  ' + x.text).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; }, () => { b.textContent = 'Copy not allowed'; }); }
+    else act(a);
+  });
+  root.addEventListener('change', e => { const c = e.target.closest('input[data-k]'); if (!c) return; S.done[c.dataset.k] = c.checked; save(); c.closest('li').className = c.checked ? 'done' : ''; });
+
+  // ---------- full-screen countdown and rhythm check ----------
+  const ov = document.createElement('div'); ov.className = 'cbOv'; ov.hidden = true; ov.setAttribute('role', 'alertdialog'); document.body.appendChild(ov);
+  ov.addEventListener('click', e => { const b = e.target.closest('button[data-rh]'); if (b) { ov.hidden = true; setRhythm(b.dataset.rh, true); } });
+  function showOverlay(kind, n, over) {
+    if (kind === 'cd') { ov.hidden = false; ov.innerHTML = `<h2>Get ready to switch</h2><div class="n">${n}</div><p>Next compressor in position. Defibrillator charged.</p>`; }
+    else if (kind === 'chk') {
+      if (ov.dataset.k !== 'chk' || ov.hidden) ov.innerHTML = `<h2>STOP: rhythm check<br>switch compressors</h2><p>Pause under 10 seconds · <b id="cbOver">0 s</b></p>${rhButtons('')}<p style="font-size:14px">Tap the rhythm to start the next cycle.</p>`;
+      ov.hidden = false; const o = ov.querySelector('#cbOver'); if (o) o.textContent = Math.floor(over) + ' s';
+    } else ov.hidden = true;
+    ov.dataset.k = kind || '';
+  }
+
+  // ---------- clock ----------
+  function tick() {
+    const clock = root.querySelector('#cbClock'); if (!clock) { dock.hidden = true; document.body.classList.remove('cbDocked'); return; }
+    const total = root.querySelector('#cbTotal'), tim = root.querySelector('#cbTimer'), ph = root.querySelector('#cbPhase'), bar = root.querySelector('#cbBar'), cyc = root.querySelector('#cbCyc');
+    const showDock = S.active && paneVisible(); dock.hidden = !showDock; document.body.classList.toggle('cbDocked', showDock);
+    if (!S.active) { clock.className = 'cbClock'; ph.textContent = 'Code ended'; total.textContent = mmss(S.log.length ? S.log[0].t : 0); showOverlay(''); return; }
+    total.textContent = mmss(el());
+    const epiEl = root.querySelector('#cbEpi'); if (epiEl && S.epi.length) { const s = el() - S.epi[S.epi.length - 1]; epiEl.textContent = mmss(s) + ' ago' + (s >= 180 ? ' · DUE' : ''); }
+    if (S.rosc) { clock.className = 'cbClock rosc'; tim.textContent = 'ROSC'; ph.textContent = 'Post-arrest care'; bar.style.width = '100%'; cyc.textContent = ''; showOverlay(''); dock.className = 'cbDock rosc'; dock.querySelector('#cbDT').textContent = 'ROSC'; dock.querySelector('#cbDP').textContent = 'Post-arrest care'; dock.querySelector('#cbDS').textContent = 'Code ' + mmss(el()); return; }
+    const c = (now() - S.cycleStart) / 1000;
+    cyc.textContent = 'Cycle ' + S.cycle;
+    tim.textContent = mmss(Math.min(c, CYCLE));
+    bar.style.width = Math.min(100, c / CYCLE * 100) + '%';
+    let phase = 'cpr';
+    if (c >= CYCLE) phase = 'chk'; else if (c >= CD) phase = 'cd'; else if (c >= PRE) phase = 'pre';
+    clock.className = 'cbClock' + (phase === 'cpr' ? '' : ' ' + phase);
+    ph.textContent = phase === 'cpr' ? (S.rhythm ? 'CPR: push hard and fast' : 'CPR: check the rhythm') : phase === 'pre' ? '⚡ PRE-CHARGE · next compressor ready' : phase === 'cd' ? 'Switching in ' + Math.ceil(CYCLE - c) : 'RHYTHM CHECK';
+    dock.className = 'cbDock' + (phase === 'cpr' ? '' : ' ' + phase); dock.querySelector('#cbDT').textContent = mmss(Math.min(c, CYCLE)); dock.querySelector('#cbDP').textContent = ph.textContent; dock.querySelector('#cbDS').innerHTML = 'Cycle ' + S.cycle + '<br>Code ' + mmss(el());
+    if (phase === 'pre' && S.preFor !== S.cycle) { S.preFor = S.cycle; beep(660, 180, 2); buzz([150, 80, 150]); log(`1:45 in cycle ${S.cycle}: pre-charge the defibrillator; next compressor ready.`); renderLogOnly(); }
+    if (phase === 'chk' && S.chkFor !== S.cycle) { S.chkFor = S.cycle; beep(440, 700, 1); buzz([400]); }
+    S.awaiting = phase === 'chk';
+    if (phase === 'cd') { const n = Math.ceil(CYCLE - c); if (n !== lastSec) { beep(990, 120, 1); buzz(80); lastSec = n; } if (paneVisible()) showOverlay('cd', n); else showOverlay(''); }
+    else if (phase === 'chk') { if (paneVisible()) showOverlay('chk', 0, c - CYCLE); else showOverlay(''); }
+    else showOverlay('');
+  }
+  function renderLogOnly() { const l = root.querySelector('#cbLog'); if (l) l.innerHTML = S.log.map(x => `<li><time>${mmss(x.t)}</time><span>${esc(x.text)}</span></li>`).join(''); }
+  setInterval(tick, 250);
+  let lastW = null;
+  window.addEventListener('peg:calc', () => { const w = W(); if (w !== lastW) { lastW = w; renderAll(); } });
+  renderAll();
+})();

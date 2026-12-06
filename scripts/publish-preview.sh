@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 test -f preview/index.html
-cp preview/index.html preview/auth-gate.js preview/admin.html preview/fb-config.js preview/icon-192.png .
+cp preview/index.html preview/admin.html preview/icon-192.png .
+cp preview/*.js .
 cp preview/img/* img/
 cp preview/fb/* fb/
 # Force phones to fetch the new version: bump the offline-cache name.

@@ -4,7 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p preview
-cp index.html auth-gate.js admin.html fb-config.js icon-192.png preview/
+cp index.html admin.html icon-192.png preview/
+cp *.js preview/
+rm -f preview/sw.js
 mkdir -p preview/img preview/fb
 cp img/* preview/img/
 cp fb/* preview/fb/

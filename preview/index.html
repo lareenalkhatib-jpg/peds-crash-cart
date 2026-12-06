@@ -84,7 +84,7 @@ td .t{font-size:13px;color:var(--mute)}
 .v{display:block;white-space:nowrap}
 .val .tag{margin-left:0}
 .tag.ok{background:var(--okbg);color:var(--ok)}
-.tabs{display:grid;grid-template-columns:1.55fr 1fr .7fr 1fr .9fr;gap:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bh,0px));z-index:9;background:var(--bg);padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:1.1fr 1.55fr 1fr .7fr 1fr .9fr;gap:4px;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bh,0px));z-index:9;background:var(--bg);padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .tabs button{font:inherit;font-size:15px;font-weight:600;line-height:1.2;min-height:48px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--zone);color:var(--zink);border-color:rgba(0,0,0,.25)}
 .tabs .sm{display:none}
@@ -92,7 +92,9 @@ td .t{font-size:13px;color:var(--mute)}
 .search input{padding-right:48px}
 .search button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:24px;cursor:pointer}
 .empty{font-weight:600;padding:16px 0;margin:0}
-@media(max-width:600px){.tabs button{font-size:13px;padding:6px 1px}.tabs .lg{display:none}.tabs .sm{display:inline}}
+.tabs .cbtab{color:#b42318;border-color:#b42318}
+.tabs .cbtab[aria-selected=true]{background:#b42318;color:#fff;border-color:#b42318}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:14px;padding:6px 2px;min-height:42px}.tabs .lg{display:none}.tabs .sm{display:inline}}
 .io-needle{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;background:var(--panel)}
 .chip{display:inline-flex;align-items:center;gap:10px;font-size:24px;font-weight:700;line-height:1.15}
 .hub{width:30px;height:30px;border-radius:7px;flex:none;border:2px solid rgba(0,0,0,.25)}
@@ -301,12 +303,15 @@ summary{cursor:pointer;font-weight:700}
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="tabs" role="tablist" id="tabs">
+    <button type="button" role="tab" data-t="cb" aria-selected="false" class="cbtab">Code Blue</button>
     <button type="button" role="tab" data-t="drugs" aria-selected="true">Emergency drugs</button>
     <button type="button" role="tab" data-t="air" aria-selected="false">Airway</button>
     <button type="button" role="tab" data-t="io" aria-selected="false">IO</button>
     <button type="button" role="tab" data-t="fluid" aria-selected="false">Fluid<span class="lg"> resuscitation</span><span class="sm">s</span></button>
     <button type="button" role="tab" data-t="defib" aria-selected="false">Defib</button>
   </div>
+
+  <div class="pane" id="p-cb" role="tabpanel" hidden><div id="cbRoot"></div></div>
 
   <div class="pane" id="p-drugs" role="tabpanel">
     <div class="search"><input id="q" type="text" enterkeyhint="search" placeholder="Search a drug, e.g. epinephrine" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search drugs"><button type="button" id="qx" aria-label="Clear search" hidden>×</button></div>
@@ -340,7 +345,7 @@ summary{cursor:pointer;font-weight:700}
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px">App version 14 · 6 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 15 (preview) · 6 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -560,6 +565,7 @@ function safe(force){const k=$('w').value.trim()+'|'+$('age').value.trim()+'|'+$
 const num=s=>{s=String(s).trim().replace(',','.');return s===''?NaN:Number(s)};
 const ALIAS=[['adrenaline','epinephrine epi adrenalin'],['lidocaine','lignocaine xylocaine'],['furosemide','frusemide lasix diuretic'],['naloxone','narcan opioid'],['dextrose','glucose sugar d10 d50 hypoglycemia hypoglycaemia'],['bicarbonate','bicarb nahco3 sodium'],['calcium','ca calcium gluconate hyperkalemia hyperkalaemia'],['magnesium','mg mgso4 magnesium sulfate sulphate torsades asthma'],['hydrocortisone','solu-cortef solucortef steroid cortisol adrenal'],['amiodarone','cordarone vf vt'],['adenosine','adenocard svt'],['atropine','bradycardia']];
 const alias=n=>{n=n.toLowerCase();return ALIAS.filter(a=>n.includes(a[0])).map(a=>a[1]).join(' ')};
+window.PEG={DRUGS,fx,alias,cur:null};
 function filterDrugs(){
   const q=$('q').value.trim().toLowerCase();$('qx').hidden=!q;
   const rows=[...$('drugs').tBodies[0].rows];let grp=null,gHits=0,hits=0;
@@ -573,7 +579,7 @@ $('q').addEventListener('input',filterDrugs);
 $('qx').addEventListener('click',()=>{$('q').value='';filterDrugs();$('q').focus()});
 document.addEventListener('click',e=>{const z=document.querySelector('.zoom');if(z){z.remove();return}const im=e.target.closest('.kit img');if(!im)return;const d=document.createElement('div');d.className='zoom';d.setAttribute('role','dialog');d.innerHTML='<img alt=""><p>Tap anywhere to close</p>';d.querySelector('img').src=im.src;d.querySelector('img').alt=im.alt;document.body.appendChild(d)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const z=document.querySelector('.zoom');if(z)z.remove()}});
-function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));['drugs','air','io','fluid','defib'].forEach(k=>$('p-'+k).hidden=k!==t);try{localStorage.setItem('tab',t)}catch(e){}}
+function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));['cb','drugs','air','io','fluid','defib'].forEach(k=>$('p-'+k).hidden=k!==t);try{localStorage.setItem('tab',t)}catch(e){}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showTab(b.dataset.t);const tb=$('tabs');if(tb.getBoundingClientRect().top<0||window.scrollY>tb.offsetTop)window.scrollTo({top:tb.offsetTop-($('bar').offsetHeight||0),behavior:'smooth'})});
 try{const t=localStorage.getItem('tab');if(t&&$('p-'+t))showTab(t)}catch(e){}
 
@@ -650,10 +656,12 @@ function calc(){
   $('defib').innerHTML=[['1st shock (2 J/kg)',J(2)],['2nd shock (4 J/kg)',J(4)],['Later shocks (4–10 J/kg)',`${J(4)} – ${J(10)}`],['Synchronised cardioversion (0.5–1 J/kg)',`${J(0.5)} – ${J(1)}`],['Cardioversion repeat (2 J/kg)',J(2)]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Shocks are capped at 200 J biphasic, the adult dose.</span></li>';
 
   renderIO(w,m);
+  PEG.cur={w,m};window.dispatchEvent(new Event('peg:calc'));
   const mh=w<=10?4*w:w<=20?40+2*(w-10):60+(w-20);
   $('fluids').innerHTML=[['Bolus, 10 mL/kg (newborns, cardiac disease)',Math.round(Math.min(10*w,1000))+' mL'],['Bolus, 20 mL/kg (NS or Ringer’s lactate)',Math.round(Math.min(20*w,1000))+' mL'],['Maintenance (4-2-1)',`${fx(mh)} mL/h`],['Maintenance per 24 h',Math.round(mh*24)+' mL'],['Glucose (D10)',`${fx(Math.min((m<1?2:5)*w,250))} mL`]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Give each bolus over 5–20 min, then reassess for fluid overload. Isotonic fluid with dextrose is preferred for maintenance.</span></li>';
 }
 function blank(){
+  if(window.PEG){PEG.cur=null;window.dispatchEvent(new Event('peg:calc'))}
   ['card','bar'].forEach(i=>$(i).innerHTML='');
   $('card').innerHTML='<div class="zn">Enter a weight or an age to see doses.</div>';
   $('mark').hidden=true;$('drugs').tBodies[0].innerHTML='';$('eq').tBodies[0].innerHTML='';$('defib').innerHTML='';$('fluids').innerHTML='';$('ioBox').innerHTML='';
@@ -700,6 +708,7 @@ document.getElementById('installClose').addEventListener('click',()=>{box.hidden
 }
 </script>
 
+<script src="codeblue.js"></script>
 <script src="fb/firebase-app-compat.js"></script>
 <script src="fb/firebase-auth-compat.js"></script>
 <script src="fb/firebase-firestore-compat.js"></script>

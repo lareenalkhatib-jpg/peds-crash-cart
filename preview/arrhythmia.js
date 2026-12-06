@@ -34,6 +34,14 @@
 .arDose div,.arStep{min-width:0;overflow-wrap:anywhere}
 .arDose .urgent{background:var(--warnbg);border-left:5px solid #b42318}
 .arNote{font-size:14px;color:var(--mute);margin:8px 0 0}
+.arCmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:10px}
+.arCmpC{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.arCmpC.svt{border-color:#b42318}
+.arCmpC h4{margin:0 0 6px;font-size:16px}
+.arCmpC ul{margin:0;padding-left:18px}.arCmpC li{font-size:15px;margin-bottom:4px}
+.arAge{display:grid;gap:6px;margin-top:6px}.arAge div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px}
+.arLocal{border:2px solid #2563c9;background:var(--bg);border-radius:12px;padding:12px 14px}
+.arLocal .tag{display:inline-block;background:#2563c9;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;margin-bottom:6px}
 .arTbl{width:100%;border-collapse:collapse;font-size:15px}
 .arTbl th,.arTbl td{overflow-wrap:normal;word-break:normal;hyphens:manual}
 .arTbl td:first-child{white-space:nowrap;font-weight:600;padding-left:2px}.arTbl th,.arTbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.arTbl th{font-size:13px;color:var(--mute)}
@@ -75,7 +83,7 @@
     const w = W();
     const steps = [];
     steps.push(`<div class="arStep"><h3><span class="arN">1</span>Assess and support</h3><ul>
-      <li>Identify and treat the underlying cause. <b>Hypoxia is the most common cause in children.</b></li>
+      <li>Identify and treat the underlying cause. <b>Hypoxia is the most common cause in infants and children.</b></li>
       <li>Maintain the airway; give oxygen; assist breathing if needed.</li>
       <li>Cardiac monitor, blood pressure, pulse oximetry.</li>
       <li>IV or IO access (see the IO tab).</li>
@@ -84,9 +92,14 @@
       <p class="arNote" style="margin:0 0 8px">Low blood pressure, acutely altered mental status, or signs of shock.</p>
       <div class="arChoice"><button type="button" class="red" data-b="yes" aria-pressed="${bComp === true}">Yes</button><button type="button" data-b="no" aria-pressed="${bComp === false}">No</button></div>
       ${bComp === false ? `<ul><li>Support ABCs, give oxygen, observe closely.</li><li>Look for and treat the cause.</li><li>Consider expert consultation.</li></ul>` : ''}
-      ${bComp === true ? `<div class="arDose"><div class="urgent"><b>Heart rate under 60/min despite oxygen and ventilation?</b><b class="v">Start CPR</b></div></div>` : ''}</div>`);
+      ${bComp === true ? `<div class="arLocal"><span class="tag">OUR HOSPITAL PROTOCOL</span>
+        <ol style="margin:0;padding-left:20px;font-size:16px">
+          <li><b>Airway and breathing first, for at least 2 minutes:</b> open and position the airway, 100% oxygen, and bag-mask ventilation if breathing is inadequate.</li>
+          <li><b>Reassess the heart rate after 2 minutes.</b></li>
+          <li><b>Heart rate still below 60 per minute</b> with signs of poor perfusion (infants and children): <b>start CPR.</b></li>
+        </ol></div>` : ''}</div>`);
     if (bComp === true) {
-      steps.push(`<div class="arStep"><h3><span class="arN">3</span>Bradycardia persists</h3><div class="arDose">
+      steps.push(`<div class="arStep"><h3><span class="arN">3</span>Bradycardia persists despite airway, breathing and CPR</h3><div class="arDose">
         <div class="urgent">💉 <b>Epinephrine</b> IV/IO, repeat every 3–5 min<b class="v">${epi()}</b></div>
         <div><b>Atropine</b> if increased vagal tone or primary AV block. May repeat once.<b class="v">${atro()}</b>
           <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:15px"><input type="checkbox" data-b="vagal" ${bVagal ? 'checked' : ''} style="width:22px;height:22px"> Vagal cause or AV block suspected</label></div>
@@ -96,7 +109,7 @@
         <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-goto="code">Open Code Blue</button></div></div>`);
     }
     steps.push(`<div class="arStep"><h3>Common causes to look for</h3><ul>
-      <li>Hypoxia</li><li>Hypothermia</li><li>Head injury (raised intracranial pressure)</li><li>Heart block</li><li>Toxins / poisoning (e.g. beta blockers, calcium-channel blockers, digoxin)</li><li>Heart transplant</li></ul></div>`);
+      <li>Hypoxia (the most common cause)</li><li>Hypothermia</li><li>Head injury (raised intracranial pressure)</li><li>Heart block</li><li>Toxins / poisoning (e.g. beta blockers, calcium-channel blockers, digoxin)</li><li>Heart transplant</li></ul></div>`);
     return `<div class="ar">${weightBox()}${steps.join('')}<p class="arNote">Based on the PALS bradycardia-with-a-pulse algorithm (AHA/AAP 2025). Follow your hospital protocol and the team leader.</p></div>`;
   }
 
@@ -113,11 +126,20 @@
       <div class="arChoice"><button type="button" data-t="qrs:narrow" aria-pressed="${tQRS === 'narrow'}">Narrow<br><small>≤ 0.09 s</small></button><button type="button" data-t="qrs:wide" aria-pressed="${tQRS === 'wide'}">Wide<br><small>&gt; 0.09 s</small></button></div></div>`);
     if (tQRS === 'narrow') {
       out.push(`<div class="arStep"><h3><span class="arN">3</span>Sinus tachycardia or SVT?</h3>
-        <table class="arTbl"><tr><th></th><th>Probable sinus tachycardia</th><th>Probable SVT</th></tr>
-        <tr><td>P waves</td><td>Present, normal</td><td>Absent or abnormal</td></tr>
-        <tr><td>Heart rate</td><td>Variable</td><td>Not variable; changes abruptly</td></tr>
-        <tr><td>Rate</td><td>${M() != null && M() < 12 ? 'Infant usually < 220/min' : 'Child usually < 180/min'}</td><td>${M() != null && M() < 12 ? 'Infant usually ≥ 220/min' : 'Child usually ≥ 180/min'}</td></tr>
-        <tr><td>History</td><td>Fever, pain, dehydration, blood loss</td><td>Vague, non-specific</td></tr></table>
+        <div class="arCmp">
+          <div class="arCmpC"><h4>Probable sinus tachycardia</h4><ul>
+            <li>P waves are present and normal.</li>
+            <li>The heart rate varies (for example with activity, crying or breathing).</li>
+            <li><b>Infants:</b> heart rate usually <b>below 220</b> per minute.</li>
+            <li><b>Children:</b> heart rate usually <b>below 180</b> per minute.</li>
+            <li>There is a history that explains it: fever, pain, dehydration or blood loss.</li></ul></div>
+          <div class="arCmpC svt"><h4>Probable SVT</h4><ul>
+            <li>P waves are absent or abnormal.</li>
+            <li>The heart rate does not vary and starts or stops abruptly.</li>
+            <li><b>Infants:</b> heart rate usually <b>220 or more</b> per minute.</li>
+            <li><b>Children:</b> heart rate usually <b>180 or more</b> per minute.</li>
+            <li>The history is vague and non-specific.</li></ul></div>
+        </div>
         <div class="arChoice" style="margin-top:10px"><button type="button" data-t="nar:sinus" aria-pressed="${tNarrow === 'sinus'}">Sinus tachycardia</button><button type="button" class="red" data-t="nar:svt" aria-pressed="${tNarrow === 'svt'}">SVT</button></div>
         ${tNarrow === 'sinus' ? '<div class="arDose"><div><b>Search for and treat the cause</b> (fever, pain, hypovolaemia, hypoxia, anxiety). Do not try to slow the rate with drugs or shocks.</div></div>' : ''}</div>`);
     }
@@ -138,7 +160,7 @@
           <div>Get expert help.</div>`;
       } else {
         body = svt
-          ? `<div><b>Vagal manoeuvres</b> first (do not delay drugs): ${M() != null && M() < 12 ? 'infant: ice-cold water / ice bag to the face for 15–30 s, without blocking the airway.' : 'child: blow through a blocked straw or into a syringe (Valsalva), or ice to the face.'}</div>
+          ? `<div><b>Vagal manoeuvres</b> first (do not delay drugs):<div class="arAge"><div><b>Infants:</b> ice-cold water or an ice bag over the face for 15–30 seconds, without blocking the nose or mouth. Do not press on the eyes.</div><div><b>Children:</b> blow through a narrow straw or into a syringe (Valsalva), or ice to the face.</div></div></div>
              <div class="urgent">💉 <b>Adenosine</b> IV/IO, rapid push with an immediate 5–10 mL NS flush (two-syringe technique)<b class="v">1st: ${aden(1)}</b><b class="v">2nd: ${aden(2)}</b></div>
              <div>If adenosine fails: <b>expert consultation</b>, then consider <b>amiodarone</b> <b class="v">${amio()}</b>or <b>procainamide</b> ${proc()} (not on the crash cart). Do not routinely give both.</div>
              <div>If unstable at any point: synchronised cardioversion ${J(0.5)}–${J(1)}, then ${J(2)}.</div>`

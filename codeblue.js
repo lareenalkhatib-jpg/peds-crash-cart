@@ -297,7 +297,9 @@ body.cbDocked{padding-bottom:76px}
       </div>
       <div class="cbCard"><h3>High-quality CPR</h3><ul style="margin:0;padding-left:20px;font-size:15px">
         <li>Rate 100–120 per minute; full chest recoil; pauses under 10 seconds.</li>
-        <li>Depth at least ⅓ of the chest: ${M() != null && M() < 12 ? 'about 4 cm (infant)' : M() != null && M() >= 144 ? '5–6 cm (adolescent)' : 'about 5 cm (child)'}.</li>
+        <li><b>Infants (under 1 year):</b> depth at least ⅓ of the chest, about 4 cm. Two thumbs with hands encircling the chest (2 rescuers), or 2 fingers or the heel of one hand (alone). Check the pulse at the brachial artery.</li>
+        <li><b>Children (1 year to puberty):</b> depth at least ⅓ of the chest, about 5 cm. Heel of one or two hands. Check the pulse at the carotid or femoral artery.</li>
+        <li><b>Adolescents:</b> 5–6 cm.</li>
         <li>${S.airway ? 'Advanced airway: 1 breath every 2–3 seconds (20–30 per minute) with continuous compressions.' : 'No advanced airway: 15 compressions to 2 breaths (two rescuers); 30:2 if alone.'}</li>
         <li>Switch compressors every 2 minutes (the timer tells you when).</li></ul></div>
       ${searchCard()}

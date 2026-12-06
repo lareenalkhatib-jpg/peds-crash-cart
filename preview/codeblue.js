@@ -16,6 +16,12 @@
 .cb{display:grid;gap:14px}
 .cbWarn{border:2px solid #b42318;background:var(--warnbg);border-radius:12px;padding:12px 14px;font-size:15px}
 .cbWarn input{font:inherit;font-size:18px;width:7em;padding:8px 10px;border:1px solid var(--mute);border-radius:8px;margin-left:6px;background:var(--bg);color:var(--ink)}
+.cbStart{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;border:2px solid #b42318;background:var(--warnbg);border-radius:12px;padding:12px 14px}
+.cbStart.ok{border-color:var(--line);background:var(--panel)}
+.cbSW{display:grid;gap:4px;flex:1 1 9em;margin:0;font-size:15px;font-weight:500}
+.cbSI{display:flex;align-items:center;gap:6px;font-weight:700}
+.cbSI input{font:inherit;font-size:20px;width:100%;max-width:7em;padding:10px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink)}
+.cbGo{flex:1 1 10em;font-size:20px;min-height:58px;background:#1e7a3c!important;border-color:#1e7a3c!important;color:#fff!important}
 .cbClock{border-radius:16px;padding:16px;background:#111418;color:#fff;display:grid;gap:10px}
 .cbClock.pre{background:#f7871f;color:#111}.cbClock.cd,.cbClock.chk{background:#b42318}.cbClock.rosc{background:#1e7a3c}
 .cbRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -256,10 +262,10 @@ body.cbDocked{padding-bottom:76px}
     const w = W();
     if (!S.active && !S.log.length) {
       root.innerHTML = `<div class="cb">
-        ${w ? '' : `<div class="cbWarn"><b>Enter the child's weight first</b> so doses can be calculated: <label>kg <input id="cbW" inputmode="decimal" placeholder="e.g. 12"></label></div>`}
-        <div class="cbClock"><div class="cbPhase">Code Blue assistant</div>
-        <div class="cbSmall">Tap <b>Start code</b> when CPR begins. It runs 2-minute CPR cycles: at 1:45 it reminds you to pre-charge, counts down 5-4-3-2-1, then asks for the rhythm and tells you what to do in the next cycle. Keep this screen open.</div>
-        <div class="cbBtns"><button type="button" class="cbB go" data-a="start" style="background:#1e7a3c;border-color:#1e7a3c;font-size:20px;min-height:60px">▶ Start code</button></div></div>
+        <div class="cbStart${w ? ' ok' : ''}">
+          <label class="cbSW"><span>${w ? 'Weight' : '<b>Child\'s weight</b>'}</span><span class="cbSI"><input id="cbW" inputmode="decimal" placeholder="e.g. 12" value="${w ? fx(w) : ''}" aria-label="Weight in kg"> kg</span></label>
+          <button type="button" class="cbB go cbGo" data-a="start">▶ Start code</button>
+        </div>
         ${searchCard()}
         <p class="small">Decision support only. Follow PALS 2025, your hospital protocol and the code leader.</p></div>`;
       bindStatic(); return;

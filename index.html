@@ -217,6 +217,16 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 .alert{border-radius:14px}
 .gate{background:linear-gradient(180deg,var(--brand) 0,var(--brand2) 42%,var(--page) 42%)}
 .bar:empty{display:none}
+/* ---------- style 5: clean white ---------- */
+:root{--page:#f6f7f9}
+.apphdr{background:#fff;color:#14213d;border-bottom:6px solid transparent;border-image:linear-gradient(90deg,#f49ac1,#7d4fae,#ffd23f,#d5dae0,#2563c9,#f7871f,#2e9d4a) 1}
+.apphdr h1{color:#14213d}
+.apphdr p{color:#5b636c}
+.hdrin img{box-shadow:0 1px 4px rgba(16,24,40,.15)}
+.gate{background:var(--page);border-top:8px solid transparent;border-image:linear-gradient(90deg,#f49ac1,#7d4fae,#ffd23f,#d5dae0,#2563c9,#f7871f,#2e9d4a) 1}
+.gcard{box-shadow:0 4px 24px rgba(16,24,40,.10)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .apphdr{background:var(--card);color:var(--ink)}:root:not([data-theme=light]) .apphdr h1{color:var(--ink)}:root:not([data-theme=light]) .apphdr p{color:var(--mute)}}
+:root[data-theme=dark] .apphdr{background:var(--card);color:var(--ink)}:root[data-theme=dark] .apphdr h1{color:var(--ink)}
 .gcard{border:0;box-shadow:0 8px 30px rgba(16,24,40,.18)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips button{background:#1d2228;border-color:#2c3136}:root:not([data-theme=light]) input,:root:not([data-theme=light]) select{border-color:#3a4048}}
 </style>
@@ -389,7 +399,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px">App version 1.2 · 6 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 1.3 · 6 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>

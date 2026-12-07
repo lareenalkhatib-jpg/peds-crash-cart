@@ -71,7 +71,7 @@
   document.head.appendChild(css);
 
   // ---------- sub-tab switching ----------
-  const subs = ['code', 'tachy', 'brady'];
+  const subs = ['code', 'tachy', 'brady', 'practice'];
   function showSub(k) {
     document.querySelectorAll('#subtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.s === k)));
     subs.forEach(x => { $('sub-' + x).hidden = x !== k; });
@@ -241,6 +241,12 @@
 
   // ---------- render + events ----------
   function render() { $('bradyRoot').innerHTML = brady(); $('tachyRoot').innerHTML = tachy(); }
+  // Used by the ECG helper: start a flow at the chosen rhythm.
+  PEG.setRhythm = (f, id) => {
+    if (f === 'tachy') T = { r: id, abc: {}, sym: {}, none: false, tx: null, done: {} };
+    else B = { r: id, abc: {}, sym: {}, none: false, atro: 0, resp: null, second: null, done: {} };
+    render(); showSub(f); window.scrollTo({ top: $('subtabs').getBoundingClientRect().top + scrollY - 120 });
+  };
   function goNext(root) {
     const c = root.querySelector('.arStep.cur'); if (!c) return;
     const r = c.getBoundingClientRect(); if (r.top > innerHeight * 0.7 || r.top < 0) window.scrollTo({ top: r.top + scrollY - 130, behavior: 'smooth' });

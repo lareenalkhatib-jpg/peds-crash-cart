@@ -346,12 +346,14 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
   <div class="pane" id="p-cb" role="tabpanel" hidden>
     <div class="subtabs" id="subtabs" role="tablist">
       <button type="button" role="tab" data-s="code" aria-selected="true">Code Blue</button>
-      <button type="button" role="tab" data-s="tachy" aria-selected="false">Tachycardia</button>
-      <button type="button" role="tab" data-s="brady" aria-selected="false">Bradycardia</button>
+      <button type="button" role="tab" data-s="tachy" aria-selected="false"><span class="rl">Tachycardia</span><span class="rs">Tachy</span></button>
+      <button type="button" role="tab" data-s="brady" aria-selected="false"><span class="rl">Bradycardia</span><span class="rs">Brady</span></button>
+      <button type="button" role="tab" data-s="practice" aria-selected="false">🎓 Practice</button>
     </div>
     <div id="sub-code"><div id="cbRoot"></div></div>
     <div id="sub-tachy" hidden><div id="tachyRoot"></div></div>
     <div id="sub-brady" hidden><div id="bradyRoot"></div></div>
+    <div id="sub-practice" hidden><div id="practiceRoot"></div></div>
   </div>
 
   <div class="pane" id="p-drugs" role="tabpanel">
@@ -377,7 +379,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="../admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px" id="ver">App version 1.17 · 7 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px" id="ver">App version 1.18 · 7 Dec 2026</p>
 </div></section>
 </div>
 <script>
@@ -421,13 +423,15 @@ document.getElementById('installClose').addEventListener('click',()=>{box.hidden
 
 </script>
 <script src="../modeswitch.js"></script>
-<script src="fig.js?v=38"></script>
-<script src="adult.js?v=38"></script>
-<script src="codeblue.js?v=38"></script>
-<script src="arrhythmia.js?v=38"></script>
+<script src="fig.js?v=39"></script>
+<script src="adult.js?v=39"></script>
+<script src="codeblue.js?v=39"></script>
+<script src="arrhythmia.js?v=39"></script>
+<script src="../ecg.js?v=39"></script>
+<script src="../practice.js?v=39"></script>
 <script src="../fb/firebase-app-compat.js"></script>
 <script src="../fb/firebase-auth-compat.js"></script>
 <script src="../fb/firebase-firestore-compat.js"></script>
-<script src="../fb-config.js?v=38"></script>
-<script src="../auth-gate.js?v=38"></script>
+<script src="../fb-config.js?v=39"></script>
+<script src="../auth-gate.js?v=39"></script>
 </body></html>

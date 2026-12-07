@@ -269,7 +269,7 @@ body.cbDocked{padding-bottom:76px}
     if (!q) { box.innerHTML = ''; return; }
     const words = q.split(/\s+/);
     const hits = CAUSES.filter(c => words.every(wd => (c.k + ' ' + c.t.toLowerCase()).includes(wd)));
-    const html = hits.map(c => `<div class="cbCard"><h3>${c.t}</h3><ul style="margin:0;padding-left:20px">${c.i().map(x => `<li style="margin-bottom:6px">${x}</li>`).join('')}</ul></div>`).concat(drugHits(q));
+    const html = hits.map(c => `<div class="cbCard"><h3>${c.t}</h3><ul style="margin:0;padding-left:20px">${c.i().map(x => `<li style="margin-bottom:6px">${x}</li>`).join('')}</ul></div>`);
     box.innerHTML = html.length ? html.join('') : `<p class="small">Nothing found for “${esc(q)}”. Try e.g. potassium, glucose, opioid, bleeding, tension.</p>`;
   }
 
@@ -327,8 +327,8 @@ body.cbDocked{padding-bottom:76px}
     bindStatic(); tick();
   }
   function searchCard() {
-    return `<div class="cbCard"><h3>Search reversible causes and drugs</h3>
-      <div class="cbType" style="margin-top:0"><input id="cbQ" placeholder="e.g. potassium, glucose, opioid, bleeding" autocomplete="off" aria-label="Search causes and drugs"></div>
+    return `<div class="cbCard"><h3>Search reversible causes</h3>
+      <div class="cbType" style="margin-top:0"><input id="cbQ" placeholder="e.g. potassium, glucose, opioid, bleeding" autocomplete="off" aria-label="Search reversible causes"></div>
       <div class="cbChips">${['High potassium', 'Low glucose', 'Hypovolaemia', 'Hypoxia', 'Acidosis', 'Tension', 'Tamponade', 'Opioid', 'Tricyclic', 'Torsades', 'Hypothermia', 'Anaphylaxis'].map(c => `<button type="button" data-q="${c}">${c}</button>`).join('')}</div>
       <div class="cbRes" id="cbRes"></div></div>`;
   }

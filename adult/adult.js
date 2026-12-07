@@ -3,11 +3,11 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fx = n => { if (n >= 100) return String(Math.round(n)); if (n >= 10) return String(+n.toFixed(1)); if (n >= 1) return String(+n.toFixed(2)); return String(+n.toFixed(3)); };
-  const W = () => { const v = Number(String($('w').value).trim().replace(',', '.')); return isFinite(v) && v >= 30 && v <= 250 ? v : null; };
+  const W = () => null; // adult page: no weight entry, standard adult doses
 
   // ---------- drugs on the adult cart ----------
   // give/draw: functions returning text; wt: true if the dose depends on weight
-  const lidoTxt = (w) => w ? `${fx(w)}–${fx(1.5 * w)} mg = ${fx(w / 20)}–${fx(1.5 * w / 20)} mL` : '100 mg = 5 mL (about 1.5 mg/kg for 70 kg)';
+  const lidoTxt = (w) => w ? `${fx(w)}–${fx(1.5 * w)} mg = ${fx(w / 20)}–${fx(1.5 * w / 20)} mL` : '1–1.5 mg/kg = 0.05–0.075 mL/kg';
   const DRUGS = [
     { g: 'Cardiac arrest', items: [
       { n: 'Adrenaline (epinephrine), IV/IO', c: '1 mg/10 mL minijet (1:10,000), 0.1 mg/mL', dose: '1 mg every 3–5 min', give: () => '1 mg', draw: () => '10 mL', note: 'Non-shockable rhythm: as soon as possible. VF/pulseless VT: after the 2nd shock. Flush with 20 mL NS.' },
@@ -32,7 +32,7 @@
     ] },
     { g: 'Not on the crash cart: preparation from the KHUH IV Medication Administration Guidelines (Version 3, 2023)', items: [
       { n: 'Adrenaline (epinephrine) infusion', c: 'Not on the cart. Dilute in NS or D5W: standard 4 or 16 microgram/mL (maximum 64 microgram/mL)', dose: 'Bradycardia: 2–10 microgram/min (AHA 2025), titrate to response', give: () => '2–10 microgram/min', draw: () => 'e.g. 1 mg in 250 mL = 4 microgram/mL: 30–150 mL/h', note: 'Central line preferred for continuous infusion. Do not use if discoloured or if it contains a precipitate. Critical care areas, ED, OT.' },
-      { n: 'Dopamine infusion', wt: true, c: 'Not on the cart. Dilute in NS or D5W: standard 1.6 mg/mL (maximum 3.2 mg/mL)', dose: 'Bradycardia: 5–20 microgram/kg/min (AHA 2025)', give: () => '5–20 microgram/kg/min', draw: () => W() ? `400 mg in 250 mL = 1.6 mg/mL: ${fx(5 * W() * 60 / 1600)}–${fx(20 * W() * 60 / 1600)} mL/h` : '400 mg in 250 mL = 1.6 mg/mL (enter weight for mL/h)', note: 'Do not give with sodium bicarbonate or other alkaline solutions. Do not use if darker than slightly yellow. Critical care areas, ED, OT.' },
+      { n: 'Dopamine infusion', wt: true, c: 'Not on the cart. Dilute in NS or D5W: standard 1.6 mg/mL (maximum 3.2 mg/mL)', dose: 'Bradycardia: 5–20 microgram/kg/min (AHA 2025)', give: () => '5–20 microgram/kg/min', draw: () => W() ? `400 mg in 250 mL = 1.6 mg/mL: ${fx(5 * W() * 60 / 1600)}–${fx(20 * W() * 60 / 1600)} mL/h` : '400 mg in 250 mL = 1.6 mg/mL (mL/h = microgram/kg/min × kg × 60 ÷ 1600)', note: 'Do not give with sodium bicarbonate or other alkaline solutions. Do not use if darker than slightly yellow. Critical care areas, ED, OT.' },
       { n: 'Noradrenaline (norepinephrine) infusion', c: 'Not on the cart. Dilute in D5W or NS: 4–16 microgram/mL (maximum 32–64 microgram/mL)', dose: 'After ROSC: titrate to MAP ≥ 65 mmHg (AHA 2025)', give: () => '0.01–3.3 microgram/kg/min, titrate to MAP', draw: () => 'e.g. 4 mg in 250 mL = 16 microgram/mL', note: 'Not for IV push. Central line preferred. Do not give sodium bicarbonate or any alkaline solution through the same line. Critical care areas, ED, OT.' },
       { n: 'Amiodarone (VT with a pulse)', c: 'Cart ampoules 50 mg/mL; dilute in D5W (the cart holds D5W 500 mL)', dose: '150 mg over 10 min, repeat if VT recurs; then 1 mg/min for the first 6 h (AHA 2025)', give: () => '150 mg over 10 min<br>then 1 mg/min', draw: () => '150 mg (3 mL) in 100 mL D5W<br>900 mg (18 mL) in 500 mL D5W ≈ 1.8 mg/mL: about 33 mL/h', note: 'Concentrations above 2 mg/mL need a central line. Infusions longer than 2 hours must be in a non-PVC container (glass or polyolefin). Flush the line with D5W.' },
       { n: 'Esmolol (beta blocker)', c: 'Not on the cart. Standard 10 mg/mL (maximum 20 mg/mL) in NS or D5W', dose: 'Stable narrow-complex tachycardia or AF rate control (AHA 2025: IV beta blockers are reasonable). Dose as prescribed.', give: () => 'Bolus over 30 s–1 min<br>Infusion up to 200 microgram/kg/min', draw: () => '10 mg/mL', note: 'Avoid small veins and butterfly needles (thrombophlebitis). Critical care areas, ED, OT.' },
@@ -53,9 +53,9 @@
 
   function renderDrugs() {
     const w = W();
-    $('drugsub').textContent = w ? `Weight-based doses worked out for ${fx(w)} kg.` : 'Standard adult doses. Enter a weight for lidocaine and bicarbonate per kg.';
+    $('drugsub').textContent = 'Standard adult doses.';
     $('drugs').tBodies[0].innerHTML = DRUGS.map(g => `<tr class="grp"><td colspan="5">${g.g}</td></tr>` + g.items.map(x =>
-      `<tr data-s="${esc((x.n + ' ' + x.c + ' ' + alias(x.n)).toLowerCase())}"><td class="d" data-l="Drug"><b>${x.n}</b><span class="c">${x.c}</span></td><td data-l="Dose"><span class="val">${x.dose}${x.wt && !w ? '<span class="c">enter weight for per-kg dose</span>' : ''}</span></td><td class="n" data-l="Give"><span class="val">${x.give()}</span></td><td class="n" data-l="Draw up"><span class="val">${x.draw()}</span></td><td class="d" data-l="Notes"><span class="t">${x.note}</span></td></tr>`).join('')).join('');
+      `<tr data-s="${esc((x.n + ' ' + x.c + ' ' + alias(x.n)).toLowerCase())}"><td class="d" data-l="Drug"><b>${x.n}</b><span class="c">${x.c}</span></td><td data-l="Dose"><span class="val">${x.dose}</span></td><td class="n" data-l="Give"><span class="val">${x.give()}</span></td><td class="n" data-l="Draw up"><span class="val">${x.draw()}</span></td><td class="d" data-l="Notes"><span class="t">${x.note}</span></td></tr>`).join('')).join('');
     filterDrugs();
   }
   function filterDrugs() {
@@ -145,12 +145,9 @@
 
   function calc() {
     const w = W();
-    const raw = $('w').value.trim();
-    $('err').textContent = raw && !w ? 'Enter a weight between 30 and 250 kg, or leave it empty.' : '';
     window.PEG.cur = { w, m: null };
     renderDrugs(); renderAirway(); renderDefib(); renderIO();
     window.dispatchEvent(new Event('peg:calc'));
   }
-  ['input', 'change'].forEach(ev => $('w').addEventListener(ev, calc));
   calc();
 })();

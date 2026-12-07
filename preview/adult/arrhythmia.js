@@ -71,7 +71,7 @@
   document.head.appendChild(css);
 
   // ---------- sub-tab switching ----------
-  const subs = ['code', 'tachy', 'brady', 'practice'];
+  const subs = ['code', 'tachy', 'brady'];
   function showSub(k) {
     document.querySelectorAll('#subtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.s === k)));
     subs.forEach(x => { $('sub-' + x).hidden = x !== k; });

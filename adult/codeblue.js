@@ -92,8 +92,9 @@ body.cbDocked{padding-bottom:76px}
   function epi() { return { mg: 1, ml: 10 }; }
   function amio() { return S.amio === 0 ? { mg: 300, ml: 6 } : { mg: 150, ml: 3 }; }
   function lido() { const w = W() || 70; const mg = Math.round((S.lido === 0 ? 1.5 : 0.75) * w); return { mg, ml: mg / 20 }; }
-  function joules(n) { return n <= 1 ? 'biphasic 120–200 J (manufacturer) / monophasic 360 J' : 'same or higher (up to maximum)'; }
-  const joulesShort = n => n <= 1 ? '120–200 J' : '≥ previous';
+  const JSTEP = [200, 250, 300, 360];
+  const joulesShort = n => JSTEP[Math.min(Math.max(n, 1), 4) - 1] + ' J';
+  function joules(n) { return joulesShort(n) + (n >= 4 ? ' (maximum)' : ''); }
   const D = (o, k) => o ? `<b class="d">${fx(o.mg)} mg = ${fx(o.ml)} mL</b>` : `<b class="d">${k} (enter weight)</b>`;
 
   const RH = { VF: 'VF', pVT: 'Pulseless VT', PEA: 'PEA', ASY: 'Asystole', ROSC: 'ROSC (pulse back)' };
@@ -195,6 +196,7 @@ body.cbDocked{padding-bottom:76px}
       if (S.shockCycle !== S.cycle) items.push(['shock', `⚡ Shock ${n} now: <b class="d">${joules(n)}</b>. Then resume CPR immediately; no pulse check.`, true]);
       else items.push(['shockdone', `✓ Shock ${S.shocks} given. Resume CPR immediately; no pulse check.`]);
       items.push(['cpr', 'High-quality CPR for 2 minutes. Minimise pauses.']);
+      if (S.shocks >= 4) items.push(['dsed', '⚡⚡ Still in VF/pVT at the maximum of 360 J: <b>consider double sequential defibrillation</b> (a second defibrillator with a second set of pads, anterolateral + anteroposterior, shocks in rapid sequence) or vector change (anteroposterior pads).', true]);
       if (!S.access) items.push(['acc', 'Get IV or IO access (see the IO tab).']);
       if (dueEpi()) items.push(['epi', `💉 Epinephrine ${D(e, '')} IV/IO (1:10,000 minijet) now, after shock ${S.shocks}.`, true]);
       else if (dueAA()) items.push(['amio' + (S.amio + S.lido), `Amiodarone ${D(a, '')} (${S.amio === 0 ? '1st dose' : '2nd dose'}), <i>or</i> lidocaine ${S.lido === 0 ? '1–1.5 mg/kg' : '0.5–0.75 mg/kg'}${W() ? ' = ' + D(l, '') : ''}, now after shock ${S.shocks}.`, true]);
@@ -349,6 +351,7 @@ body.cbDocked{padding-bottom:76px}
       if (k === 'epi' && dueEpi()) { act('epi'); return; }
       if (/^amio\d/.test(k) && dueAA()) { act('amio'); return; }
       if (k === 'acc' && !S.access) { S.done.acc = true; act('access'); return; }
+      if (k === 'dsed' && !S.done.dsed) log('Double sequential defibrillation / vector change considered.');
     }
     S.done[k] = c.checked; save(); c.closest('li').className = c.checked ? 'done' : '';
   });

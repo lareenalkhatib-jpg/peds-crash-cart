@@ -92,8 +92,8 @@ body.cbDocked{padding-bottom:76px}
   function epi() { const w = W(); if (!w) return null; const mg = Math.min(0.01 * w, 1); return { mg, ml: mg / 0.1 }; }
   function amio() { const w = W(); if (!w) return null; const mg = Math.min(5 * w, 300); return { mg, ml: mg / 50 }; }
   function lido() { const w = W(); if (!w) return null; const mg = Math.min(w, 100); return { mg, ml: mg / 20 }; }
-  const jkg = n => Math.min(2 * Math.max(n, 1), 10);
-  function joules(n) { const w = W(); if (!w) return null; return Math.round(jkg(n) * w) + ' J (' + jkg(n) + ' J/kg)'; }
+  const jkg = n => (n <= 1 ? 2 : 4);
+  function joules(n) { const w = W(); if (!w) return null; return Math.round(jkg(n) * w) + ' J (' + jkg(n) + ' J/kg' + (n >= 3 ? '; may increase, max 10 J/kg or adult dose' : '') + ')'; }
   const D = (o, k) => o ? `<b class="d">${fx(o.mg)} mg = ${fx(o.ml)} mL</b>` : `<b class="d">${k} (enter weight)</b>`;
 
   const RH = { VF: 'VF', pVT: 'Pulseless VT', PEA: 'PEA', ASY: 'Asystole', ROSC: 'ROSC (pulse back)' };
@@ -225,10 +225,10 @@ body.cbDocked{padding-bottom:76px}
     { k: 'hyperkalemia hyperkalaemia potassium high k k+ hyper k renal kidney', t: 'Hyperkalaemia (high potassium)', i: () => [
       `<b>Calcium gluconate 10%</b>: ${Lc(calc(60, 3000, 100, 'mg'), '60 mg/kg = 0.6 mL/kg')} IV/IO (max 3 g). Push in arrest.`,
       `<b>Sodium bicarbonate</b> 1 mEq/kg: 4.2% ${Lc(calc(1, 50, 0.5, 'mEq'), '2 mL/kg')} (infants), or 8.4% ${Lc(calc(1, 50, 1, 'mEq'), '1 mL/kg')}. Flush the line between calcium and bicarbonate.`,
-      `<b>Insulin with glucose</b>: regular insulin 0.1 unit/kg (max 10 units) with dextrose 0.5 g/kg = D10 ${W() ? fx(Math.min(5 * W(), 250)) + ' mL' : '5 mL/kg'}. Insulin is not on the cart; follow local protocol. Check glucose often.`,
+      `<b>Insulin with glucose</b>: regular insulin 0.1 unit/kg (max 10 units) with dextrose 0.5 g/kg = D10 ${W() ? fx(Math.min(5 * W(), 250)) + ' mL' : '5 mL/kg'}. Insulin is not on the cart. Check glucose often.`,
       'Stop all potassium. After ROSC: salbutamol nebuliser; consider dialysis.'] },
     { k: 'hypokalemia hypokalaemia potassium low k low k+', t: 'Hypokalaemia (low potassium)', i: () => [
-      'Give potassium per local protocol (not on the crash cart). Check magnesium too.',
+      'Give potassium (not on the crash cart). Check magnesium too.',
       `If torsades: <b>magnesium sulphate 10%</b> ${Lc(calc(50, 2000, 100, 'mg'), '50 mg/kg')} IV/IO.`] },
     { k: 'hypoglycemia hypoglycaemia glucose sugar low sugar dextrose', t: 'Hypoglycaemia (low glucose)', i: () => [
       `<b>Dextrose 10%</b>: ${W() ? fx(Math.min((M() != null && M() < 1 ? 2 : 5) * W(), 250)) + ' mL' : '5 mL/kg (newborn 2 mL/kg)'} IV/IO. Recheck glucose in 15 min.`,
@@ -242,13 +242,13 @@ body.cbDocked{padding-bottom:76px}
     { k: 'acidosis hydrogen h+ ph bicarbonate bicarb metabolic', t: 'Hydrogen ion (acidosis)', i: () => [
       'Effective ventilation and CPR first.',
       `If severe metabolic acidosis or prolonged arrest: <b>sodium bicarbonate</b> 1 mEq/kg: 4.2% ${Lc(calc(1, 50, 0.5, 'mEq'), '2 mL/kg')} or 8.4% ${Lc(calc(1, 50, 1, 'mEq'), '1 mL/kg')}.`] },
-    { k: 'hypothermia cold temperature drowning', t: 'Hypothermia', i: () => ['Measure core temperature; actively rewarm.', 'Follow local hypothermic-arrest protocol for drugs and shocks.'] },
+    { k: 'hypothermia cold temperature drowning', t: 'Hypothermia', i: () => ['Measure core temperature; actively rewarm.', 'Give epinephrine and shocks as in the standard algorithm while rewarming.'] },
     { k: 'tension pneumothorax pneumo chest air lung', t: 'Tension pneumothorax', i: () => ['Needle decompression now (2nd intercostal space mid-clavicular line, or 4th–5th space anterior axillary line).', 'Then chest drain.'] },
     { k: 'tamponade pericardial effusion cardiac', t: 'Cardiac tamponade', i: () => ['Pericardiocentesis (ultrasound-guided if possible).', 'Fluid bolus while preparing.'] },
     { k: 'toxins poison overdose ingestion opioid morphine fentanyl narcotic naloxone', t: 'Toxins: opioid', i: () => [`<b>Naloxone</b>: ${Lc(calc(0.1, 2, 0.4, 'mg'), '0.1 mg/kg')} IV/IO (max 2 mg). CPR continues.`] },
     { k: 'toxins tca tricyclic sodium channel amitriptyline overdose wide qrs', t: 'Toxins: tricyclic / sodium-channel blockers', i: () => [`<b>Sodium bicarbonate</b> 1–2 mEq/kg: 8.4% ${Lc(calc(1, 50, 1, 'mEq'), '1 mL/kg')} per 1 mEq/kg. Call poison centre.`] },
     { k: 'toxins calcium channel blocker amlodipine verapamil nifedipine beta blocker propranolol', t: 'Toxins: calcium-channel or beta blockers', i: () => [`<b>Calcium gluconate 10%</b> ${Lc(calc(60, 3000, 100, 'mg'), '0.6 mL/kg')} IV/IO.`, 'Glucagon or high-dose insulin per toxicology (not on the cart). Call poison centre.'] },
-    { k: 'thrombosis pulmonary embolism pe clot coronary', t: 'Thrombosis (pulmonary or coronary)', i: () => ['Consider thrombolysis per local protocol and specialist advice.'] },
+    { k: 'thrombosis pulmonary embolism pe clot coronary', t: 'Thrombosis (pulmonary or coronary)', i: () => ['Consider thrombolysis with specialist advice.'] },
     { k: 'torsades magnesium polymorphic long qt', t: 'Torsades de pointes', i: () => [`<b>Magnesium sulphate 10%</b> ${Lc(calc(50, 2000, 100, 'mg'), '50 mg/kg')} IV/IO (max 2 g), push in arrest.`] },
     { k: 'anaphylaxis allergy allergic', t: 'Anaphylaxis', i: () => [`Arrest dose epinephrine IV/IO: ${L(epi(), '0.01 mg/kg')} (1:10,000), every 3–5 min.`, `Fluid bolus 10–20 mL/kg: ${W() ? Math.round(Math.min(10 * W(), 1000)) + '–' + Math.round(Math.min(20 * W(), 1000)) + ' mL' : '10–20 mL/kg'}; reassess after each bolus.`] },
   ];
@@ -287,7 +287,7 @@ body.cbDocked{padding-bottom:76px}
           <button type="button" class="cbB go cbGo" data-a="start">▶ Start code</button>
         </div>
         ${searchCard()}
-        <p class="small">Decision support only. Follow PALS 2025, your hospital protocol and the code leader.</p></div>`;
+        <p class="small">Decision support only. Based on PALS (AHA/AAP 2025). Follow the code leader.</p></div>`;
       bindStatic(); return;
     }
     const items = todo(); if (S.shockCycle === S.cycle) S.done.shockdone = true; { const given = !!(S.epi.length && !dueEpi()); if (!shockable(S.rhythm)) S.done.epi = given; S.done.epiw = shockable(S.rhythm) ? S.epiCycle === S.cycle : given; S.done.aaw = S.aaCycle === S.cycle; }
@@ -323,7 +323,7 @@ body.cbDocked{padding-bottom:76px}
       ${searchCard()}
       <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
         <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
-      <p class="small">Decision support only. Follow PALS 2025, your hospital protocol and the code leader.</p></div>`;
+      <p class="small">Decision support only. Based on PALS (AHA/AAP 2025). Follow the code leader.</p></div>`;
     bindStatic(); tick();
   }
   function searchCard() {

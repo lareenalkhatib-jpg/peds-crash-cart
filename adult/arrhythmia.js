@@ -82,14 +82,14 @@
         <div><b>If atropine is ineffective:</b>
           <ul style="margin:6px 0 0">
             <li><b>Transcutaneous pacing</b> (see the Defib tab), and/or</li>
-            <li><b>Adrenaline infusion</b> 2–10 microgram/min, titrated to response (prepare per local protocol), or</li>
+            <li><b>Adrenaline infusion</b> 2–10 microgram/min, titrated to response, or</li>
             <li><b>Dopamine infusion</b> 5–20 microgram/kg/min (not on the crash cart).</li></ul></div>
         <div><b>Consider:</b> expert consultation; transvenous pacing.</div>
         <div><b>Treat the cause:</b> hypoxia, acute MI, drugs (beta blockers, calcium-channel blockers, digoxin), hyperkalaemia, hypothermia, raised intracranial pressure.</div></div></div>`);
       s.push(`<div class="arStep"><h3><span class="arN">4</span>If pulseless arrest develops</h3><ul><li>Go to <b>Code Blue</b> and start the cardiac arrest pathway.</li></ul>
         <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-goto="code">Open Code Blue</button></div></div>`);
     }
-    return `<div class="ar">${s.join('')}<p class="arNote">Based on the ACLS adult bradycardia-with-a-pulse algorithm (AHA 2025). Follow your hospital protocol and the team leader.</p></div>`;
+    return `<div class="ar">${s.join('')}<p class="arNote">Based on the ACLS adult bradycardia-with-a-pulse algorithm (AHA 2025). Follow the team leader.</p></div>`;
   }
 
   // ---------- Adult tachycardia (ACLS) ----------
@@ -131,7 +131,7 @@
         if (tQRS === 'wide' && tReg === 'regular') body = `
           <div><b>Probable VT</b> (treat as VT unless known to be SVT with aberrancy).</div>
           <div>If <b>regular and monomorphic</b>, adenosine may be considered${J('6 mg = 2 mL, then 12 mg = 4 mL')}</div>
-          <div class="urgent">💉 <b>Amiodarone</b> 150 mg in 100 mL dextrose 5% over 10 min${J('150 mg = 3 mL (1 ampoule)')}Repeat if needed; then an infusion of 1 mg/min for the first 6 hours (per local protocol).</div>
+          <div class="urgent">💉 <b>Amiodarone</b> 150 mg in 100 mL dextrose 5% over 10 min${J('150 mg = 3 mL (1 ampoule)')}Repeat if needed; then an infusion of 1 mg/min for the first 6 hours.</div>
           <div>Or procainamide / sotalol (not on the cart). Do not use verapamil. Get expert help.</div>`;
         if (tQRS === 'wide' && tReg === 'irregular') body = `
           <div><b>Possible AF with aberrancy, AF with WPW, or polymorphic VT / torsades.</b> Get expert help now.</div>
@@ -143,7 +143,7 @@
     }
     s.push(`<div class="arStep"><h3>If pulseless arrest develops</h3><ul><li>Go to <b>Code Blue</b> and start the cardiac arrest pathway.</li></ul>
       <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-goto="code">Open Code Blue</button></div></div>`);
-    return `<div class="ar">${s.join('')}<p class="arNote">Based on the ACLS adult tachycardia-with-a-pulse algorithm (AHA 2025). Follow your hospital protocol and the team leader.</p></div>`;
+    return `<div class="ar">${s.join('')}<p class="arNote">Based on the ACLS adult tachycardia-with-a-pulse algorithm (AHA 2025). Follow the team leader.</p></div>`;
   }
 
   // ---------- render + events ----------

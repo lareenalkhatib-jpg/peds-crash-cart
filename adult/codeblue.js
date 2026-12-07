@@ -224,22 +224,22 @@ body.cbDocked{padding-bottom:76px}
   const CAUSES = [
     { k: 'hyperkalemia hyperkalaemia potassium high k k+ hyper k renal kidney', t: 'Hyperkalaemia (high potassium)', i: () => [
       '<b>Calcium gluconate 10%</b>: 15–30 mL (1.5–3 g) IV over 2–5 min; push in arrest. The cart holds 20 mL.',
-      '<b>Insulin with glucose</b>: regular insulin 10 units IV with <b>dextrose 50% 50 mL (25 g)</b>. Insulin is not on the cart; follow local protocol. Check glucose often.',
+      '<b>Insulin with glucose</b>: regular insulin 10 units IV with <b>dextrose 50% 50 mL (25 g)</b>. Insulin is not on the cart. Check glucose often.',
       '<b>Sodium bicarbonate 8.4%</b> 50 mL (50 mEq) if acidotic or in arrest. Flush the line between calcium and bicarbonate.',
       'Salbutamol nebuliser after ROSC; stop potassium; consider dialysis.'] },
-    { k: 'hypokalemia hypokalaemia potassium low k low k+', t: 'Hypokalaemia (low potassium)', i: () => ['Potassium per local protocol (not on the cart). Check magnesium.', 'Torsades: <b>magnesium sulfate 10%</b> 1–2 g = 10–20 mL.'] },
+    { k: 'hypokalemia hypokalaemia potassium low k low k+', t: 'Hypokalaemia (low potassium)', i: () => ['Give potassium (not on the cart). Check magnesium.', 'Torsades: <b>magnesium sulfate 10%</b> 1–2 g = 10–20 mL.'] },
     { k: 'hypoglycemia hypoglycaemia glucose sugar low sugar dextrose', t: 'Hypoglycaemia (low glucose)', i: () => ['<b>Dextrose 50%</b> 25 g = 50 mL into a large vein, then flush. Recheck glucose in 15 min.'] },
     { k: 'hypovolemia hypovolaemia bleeding haemorrhage hemorrhage dehydration shock fluid volume', t: 'Hypovolaemia (low volume / bleeding)', i: () => ['<b>NS 0.9% or Ringer\'s lactate</b> 500 mL rapidly (pressure bag), repeat while reassessing.', 'Bleeding: blood products early (massive transfusion protocol); control the bleeding.'] },
     { k: 'hypoxia hypoxaemia oxygen airway tube dope ventilation', t: 'Hypoxia', i: () => ['100% oxygen; check chest rise and waveform capnography.', 'Tube problem? DOPE: Displacement, Obstruction, Pneumothorax, Equipment failure.'] },
     { k: 'acidosis hydrogen h+ ph bicarbonate bicarb metabolic', t: 'Hydrogen ion (acidosis)', i: () => ['Effective CPR and ventilation first.', `If severe metabolic acidosis, hyperkalaemia or tricyclic overdose: <b>sodium bicarbonate 8.4%</b> ${W() ? fx(Math.min(W(), 100)) + ' mL (1 mEq/kg)' : '50 mL (50 mEq)'}.`] },
-    { k: 'hypothermia cold temperature drowning', t: 'Hypothermia', i: () => ['Measure core temperature; actively rewarm.', 'Below 30 °C: withhold drugs, max 3 shocks; 30–35 °C: double the drug intervals. Follow local protocol.'] },
+    { k: 'hypothermia cold temperature drowning', t: 'Hypothermia', i: () => ['Measure core temperature; actively rewarm.', 'Give epinephrine and shocks as in the standard ACLS algorithm while rewarming.'] },
     { k: 'tension pneumothorax pneumo chest air lung', t: 'Tension pneumothorax', i: () => ['Needle decompression now (4th–5th intercostal space anterior/mid-axillary line, or 2nd space mid-clavicular line), or finger thoracostomy.', 'Then chest drain.'] },
     { k: 'tamponade pericardial effusion cardiac', t: 'Cardiac tamponade', i: () => ['Ultrasound; pericardiocentesis.', 'Fluid bolus while preparing.'] },
     { k: 'toxins poison overdose ingestion opioid morphine fentanyl narcotic naloxone heroin', t: 'Toxins: opioid', i: () => ['<b>Naloxone</b> 0.4 mg = 1 mL IV/IM, repeat every 2–3 min (up to 2 mg or more) if breathing is poor with a pulse. In cardiac arrest, standard ACLS comes first.'] },
     { k: 'toxins benzodiazepine diazepam midazolam sedation flumazenil', t: 'Toxins: benzodiazepine', i: () => ['Support the airway and breathing first.', '<b>Flumazenil</b> 0.2 mg = 2 mL over 15 s, repeat every 1 min to max 1 mg, only if no seizure risk. Not for cardiac arrest.'] },
     { k: 'toxins tca tricyclic sodium channel amitriptyline overdose wide qrs', t: 'Toxins: tricyclic / sodium-channel blockers', i: () => ['<b>Sodium bicarbonate 8.4%</b> 1–2 mEq/kg (50–100 mL) for a wide QRS or arrhythmias. Call poison centre.'] },
     { k: 'toxins calcium channel blocker amlodipine verapamil nifedipine beta blocker propranolol', t: 'Toxins: calcium-channel or beta blockers', i: () => ['<b>Calcium gluconate 10%</b> 30 mL (3 g) IV; may repeat.', 'High-dose insulin or glucagon per toxicology (not on the cart). Call poison centre.'] },
-    { k: 'thrombosis pulmonary embolism pe clot coronary mi stemi', t: 'Thrombosis (pulmonary embolism or coronary)', i: () => ['Suspected PE: consider thrombolysis per local protocol; continue CPR 60–90 min after giving it.', 'Coronary: urgent cardiology / PCI after ROSC.'] },
+    { k: 'thrombosis pulmonary embolism pe clot coronary mi stemi', t: 'Thrombosis (pulmonary embolism or coronary)', i: () => ['Suspected PE: thrombolysis is reasonable; continue CPR after giving it.', 'Coronary: urgent cardiology / PCI after ROSC.'] },
     { k: 'torsades magnesium polymorphic long qt', t: 'Torsades de pointes', i: () => ['<b>Magnesium sulfate 10%</b> 1–2 g = 10–20 mL IV; push in arrest, over 15 min with a pulse.', 'Pulseless: defibrillate (not synchronised).'] },
     { k: 'anaphylaxis allergy allergic', t: 'Anaphylaxis', i: () => ['In arrest: standard ACLS with <b>adrenaline 1 mg IV</b> (10 mL 1:10,000) every 3–5 min.', 'With a pulse: <b>adrenaline 0.5 mg IM</b> = 0.5 mL of 1:1,000. Fluid 500–1000 mL; hydrocortisone 200 mg.'] },
   ];
@@ -276,7 +276,7 @@ body.cbDocked{padding-bottom:76px}
           <button type="button" class="cbB go cbGo" data-a="start">▶ Start code</button>
         </div>
         ${searchCard()}
-        <p class="small">Decision support only. Follow ACLS (AHA 2025), your hospital protocol and the code leader.</p></div>`;
+        <p class="small">Decision support only. Based on ACLS (AHA 2025). Follow the code leader.</p></div>`;
       bindStatic(); return;
     }
     const items = todo(); if (S.shockCycle === S.cycle) S.done.shockdone = true; { const given = !!(S.epi.length && !dueEpi()); if (!shockable(S.rhythm)) S.done.epi = given; S.done.epiw = shockable(S.rhythm) ? S.epiCycle === S.cycle : given; S.done.aaw = S.aaCycle === S.cycle; }
@@ -309,7 +309,7 @@ body.cbDocked{padding-bottom:76px}
       ${searchCard()}
       <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
         <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
-      <p class="small">Decision support only. Follow ACLS (AHA 2025), your hospital protocol and the code leader.</p></div>`;
+      <p class="small">Decision support only. Based on ACLS (AHA 2025). Follow the code leader.</p></div>`;
     bindStatic(); tick();
   }
   function searchCard() {

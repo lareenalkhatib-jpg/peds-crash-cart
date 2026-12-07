@@ -392,7 +392,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <div class="alert"><b>Check every dose before you give it.</b> These are standard doses from the 2025 AHA/AAP Pediatric Advanced Life Support (PALS) guidelines, capped at adult maximums. Check each dose against your hospital protocol and with a second clinician. For newborn resuscitation in the delivery room, follow NRP. Weight estimated from age is only approximate, so use a measured weight or a length-based tape when you can.</div>
+  <div class="alert"><b>Check every dose before you give it.</b> These are standard doses from the 2025 AHA/AAP Pediatric Advanced Life Support (PALS) guidelines, capped at adult maximums. Check each dose with a second clinician. For newborn resuscitation in the delivery room, follow NRP. Weight estimated from age is only approximate, so use a measured weight or a length-based tape when you can.</div>
 
   <div class="tape" id="tape" aria-label="Crash cart colour drawers by weight"></div>
   <p class="small" style="margin-top:8px">The drawer bands come from your checklist. Weights that fall between two listed bands (for example 8.5 kg) use the smaller drawer. 50 kg goes to Green.</p>
@@ -400,7 +400,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px">App version 1.10 · 7 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 1.11 · 7 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -436,7 +436,7 @@ const DRUGS=[
  {g:'Rhythm',items:[
   {n:'Adenosine, 1st dose',c:'6 mg/2 mL vial, 3 mg/mL',k:0.1,u:'mg',max:6,p:[[3]],dose:'0.1 mg/kg',note:'For SVT. Give as a rapid push followed at once by a 5–10 mL NS flush, using two syringes on a stopcock.'},
   {n:'Adenosine, 2nd dose',c:'3 mg/mL',k:0.2,u:'mg',max:12,p:[[3]],dose:'0.2 mg/kg',note:'If the first dose does not work.'},
-  {n:'Atropine',c:'Minijet or prefilled syringe 0.1 mg/mL; ampoule 0.5 mg/mL',k:0.02,u:'mg',min:0.1,max:0.5,p:[[0.1,'0.1 mg/mL'],[0.5,'0.5 mg/mL amp']],dose:'0.02 mg/kg (min 0.1 mg)',note:'For bradycardia from vagal tone or AV block. Can be repeated once. If perfusion is poor, give adrenaline first. Max single dose shown is the child dose (0.5 mg); adolescents may receive up to 1 mg per local protocol.'}]},
+  {n:'Atropine',c:'Minijet or prefilled syringe 0.1 mg/mL; ampoule 0.5 mg/mL',k:0.02,u:'mg',min:0.1,max:0.5,p:[[0.1,'0.1 mg/mL'],[0.5,'0.5 mg/mL amp']],dose:'0.02 mg/kg (min 0.1 mg)',note:'For bradycardia from vagal tone or AV block. Can be repeated once. If perfusion is poor, give adrenaline first.'}]},
  {g:'Other emergencies',items:[
   {n:'Adrenaline, IM (anaphylaxis)',c:'1:1,000 ampoule, 1 mg/mL',k:0.01,u:'mg',max:0.5,p:[[1]],dose:'0.01 mg/kg (0.01 mL/kg)',note:'Into the anterolateral thigh. Repeat every 5–15 min if needed.'},
   {id:'dex',n:'Dextrose 10% (hypoglycaemia)',c:'D10 bag, 0.1 g/mL',k:0.5,u:'g',max:25,p:[[0.1]],dose:'0.5 g/kg (5 mL/kg)',note:'No D10 to hand? Mix 1 mL of D50 with 4 mL of sterile water or NS to make 5 mL of D10. Recheck glucose after 15 min.'},
@@ -597,12 +597,12 @@ function afterIO(w){
   return `<div class="io"><h3 class="sec">After insertion</h3><ol class="after">
    <li>Hold the hub, remove the stylet and put it in the sharps block. Attach the primed EZ-Connect extension set.</li>
    <li>The needle should stand firmly in the bone. Aspirating marrow confirms placement, but you may not get any.</li>
-   <li>Conscious patient, per local protocol: <b>lidocaine 2% preservative-free 0.5 mg/kg = ${fx(lid)} mg = ${fx(lid/20)} mL</b>${lid/20<0.1?' <span class="tag">tiny volume: use 1 mL syringe</span>':''} (max 40 mg), slowly over 2 min, then wait 1 min.</li>
+   <li>Conscious patient (manufacturer guidance): <b>lidocaine 2% preservative-free 0.5 mg/kg = ${fx(lid)} mg = ${fx(lid/20)} mL</b>${lid/20<0.1?' <span class="tag">tiny volume: use 1 mL syringe</span>':''} (max 40 mg), slowly over 2 min, then wait 1 min.</li>
    <li>Flush rapidly with normal saline: ${w<40?'2–5 mL for infants and children':'10 mL'}. No flush, no flow.</li>
    <li>Give fluids under pressure (pressure bag or syringe push).</li>
    <li>Apply the stabilizer dressing and the EZ-IO wristband with the time of insertion. Remove within 24 hours.</li>
    <li>Check the site often for swelling or leaking. Stop and remove the needle if it occurs.</li></ol>
-   <p class="small">Drawings are simplified guides, not to scale. Based on the Arrow EZ-IO kit labels in your stock and the manufacturer's site guidance. Train on the device and follow local protocol.</p></div>`;
+   <p class="small">Drawings are simplified guides, not to scale. Based on the Arrow EZ-IO kit labels in your stock and the manufacturer's site guidance. Train on the device.</p></div>`;
 }
 function bag(w){return w<5?'Infant bag (about 240–500 mL)':w<30?'Paediatric bag (about 500–750 mL)':'Adult bag (1000 mL or more)'}
 
@@ -709,7 +709,7 @@ function calc(){
 
   const J=f=>Math.round(Math.min(f*w,200))+' J';
   const JD=f=>Math.round(f*w)+' J';
-  $('defib').innerHTML=[['1st shock (2 J/kg)',JD(2)],['2nd shock (4 J/kg)',JD(4)],['3rd shock (6 J/kg)',JD(6)],['4th shock (8 J/kg)',JD(8)],['5th shock and after (10 J/kg, maximum)',JD(10)],['Synchronised cardioversion (0.5–1 J/kg)',`${J(0.5)} – ${J(1)}`],['Cardioversion repeat (2 J/kg)',J(2)]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Defibrillation: 2, 4, 6, 8, then 10 J/kg (maximum). If a dose is higher than your defibrillator can deliver, use its maximum.</span></li>';
+  $('defib').innerHTML=[['1st shock (2 J/kg)',JD(2)],['2nd shock (4 J/kg)',JD(4)],['Later shocks (4 J/kg or higher)',JD(4)+' or more'],['Maximum (10 J/kg or adult dose)',JD(10)],['Synchronised cardioversion (0.5–1 J/kg)',`${J(0.5)} – ${J(1)}`],['Cardioversion repeat (2 J/kg)',J(2)]].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')+'<li><span class="small">Defibrillation (AHA 2025): 2 J/kg, then 4 J/kg. For refractory VF/pVT, later shocks of 4 J/kg or higher may be considered, not exceeding 10 J/kg or the adult dose. If a dose is higher than your defibrillator can deliver, use its maximum.</span></li>';
 
   renderIO(w,m);
   PEG.cur={w,m};window.dispatchEvent(new Event('peg:calc'));
@@ -765,11 +765,11 @@ document.getElementById('installClose').addEventListener('click',()=>{box.hidden
 </script>
 
 <script src="modeswitch.js"></script>
-<script src="codeblue.js?v=31"></script>
-<script src="arrhythmia.js?v=31"></script>
+<script src="codeblue.js?v=32"></script>
+<script src="arrhythmia.js?v=32"></script>
 <script src="fb/firebase-app-compat.js"></script>
 <script src="fb/firebase-auth-compat.js"></script>
 <script src="fb/firebase-firestore-compat.js"></script>
-<script src="fb-config.js?v=31"></script>
-<script src="auth-gate.js?v=31"></script>
+<script src="fb-config.js?v=32"></script>
+<script src="auth-gate.js?v=32"></script>
 </body></html>

@@ -92,12 +92,9 @@
       <p class="arNote" style="margin:0 0 8px">Low blood pressure, acutely altered mental status, or signs of shock.</p>
       <div class="arChoice"><button type="button" class="red" data-b="yes" aria-pressed="${bComp === true}">Yes</button><button type="button" data-b="no" aria-pressed="${bComp === false}">No</button></div>
       ${bComp === false ? `<ul><li>Support ABCs, give oxygen, observe closely.</li><li>Look for and treat the cause.</li><li>Consider expert consultation.</li></ul>` : ''}
-      ${bComp === true ? `<div class="arLocal"><span class="tag">OUR HOSPITAL PROTOCOL</span>
-        <ol style="margin:0;padding-left:20px;font-size:16px">
-          <li><b>Airway and breathing first, for at least 2 minutes:</b> open and position the airway, 100% oxygen, and bag-mask ventilation if breathing is inadequate.</li>
-          <li><b>Reassess the heart rate after 2 minutes.</b></li>
-          <li><b>Heart rate still below 60 per minute</b> with signs of poor perfusion (infants and children): <b>start CPR.</b></li>
-        </ol></div>` : ''}</div>`);
+      ${bComp === true ? `<ul style="font-size:16px">
+          <li>Maintain the airway; assist breathing with positive-pressure ventilation and oxygen as needed.</li>
+          <li><b>Heart rate below 60 per minute despite oxygenation and ventilation</b> (infants and children): <b>start CPR.</b></li></ul>` : ''}</div>`);
     if (bComp === true) {
       steps.push(`<div class="arStep"><h3><span class="arN">3</span>Bradycardia persists despite airway, breathing and CPR</h3><div class="arDose">
         <div class="urgent">💉 <b>Epinephrine</b> IV/IO, repeat every 3–5 min<b class="v">${epi()}</b></div>
@@ -110,7 +107,7 @@
     }
     steps.push(`<div class="arStep"><h3>Common causes to look for</h3><ul>
       <li>Hypoxia (the most common cause)</li><li>Hypothermia</li><li>Head injury (raised intracranial pressure)</li><li>Heart block</li><li>Toxins / poisoning (e.g. beta blockers, calcium-channel blockers, digoxin)</li><li>Heart transplant</li></ul></div>`);
-    return `<div class="ar">${weightBox()}${steps.join('')}<p class="arNote">Based on the PALS bradycardia-with-a-pulse algorithm (AHA/AAP 2025). Follow your hospital protocol and the team leader.</p></div>`;
+    return `<div class="ar">${weightBox()}${steps.join('')}<p class="arNote">Based on the PALS bradycardia-with-a-pulse algorithm (AHA/AAP 2025). Follow the team leader.</p></div>`;
   }
 
   // ---------- Tachycardia ----------
@@ -173,7 +170,7 @@
     }
     out.push(`<div class="arStep"><h3>If pulseless arrest develops</h3><ul><li>Go to <b>Code Blue</b> and start the cardiac arrest pathway.</li></ul>
       <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-goto="code">Open Code Blue</button></div></div>`);
-    return `<div class="ar">${weightBox()}${out.join('')}<p class="arNote">Based on the PALS tachycardia-with-a-pulse algorithm (AHA/AAP 2025). Follow your hospital protocol and the team leader.</p></div>`;
+    return `<div class="ar">${weightBox()}${out.join('')}<p class="arNote">Based on the PALS tachycardia-with-a-pulse algorithm (AHA/AAP 2025). Follow the team leader.</p></div>`;
   }
 
   // ---------- render + events ----------

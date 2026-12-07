@@ -117,12 +117,12 @@
       </div><h3 class="sec">Do not use a site with</h3><ul class="after"><li>A fracture, or an IO in the same bone in the last 48 hours.</li><li>Infection or a burn over the site.</li><li>Landmarks you cannot find, or too much tissue.</li><li>A prosthetic limb or joint, or recent bone surgery near the site.</li></ul></div>
       <div class="io"><h3 class="sec">After insertion</h3><ol class="after">
       <li>Remove the stylet into the sharps block; attach the primed EZ-Connect extension set.</li>
-      <li>Conscious patient, per local protocol: <b>lidocaine 2% preservative-free 40 mg = 2 mL</b> slowly over 2 min, wait 1 min.</li>
+      <li>Conscious patient (manufacturer guidance): <b>lidocaine 2% preservative-free 40 mg = 2 mL</b> slowly over 2 min, wait 1 min.</li>
       <li>Flush rapidly with 10 mL NS. No flush, no flow.</li>
       <li>Then a further 20 mg (1 mL) of lidocaine slowly if needed.</li>
       <li>Infuse under pressure (pressure bag in drawer 4). Apply the stabiliser and wristband with the time; remove within 24 hours.</li>
       <li>Check the site often for swelling.</li></ol>
-      <p class="small">Drawings are simplified guides, not to scale. Follow the manufacturer's guidance and local protocol.</p></div>`;
+      <p class="small">Drawings are simplified guides, not to scale. Follow the manufacturer's guidance.</p></div>`;
   }
   document.addEventListener('click', e => { const z = document.querySelector('.zoom'); if (z) { z.remove(); return; } const im = e.target.closest('.kit img'); if (!im) return; const d = document.createElement('div'); d.className = 'zoom'; d.innerHTML = '<img alt=""><p>Tap anywhere to close</p>'; d.querySelector('img').src = im.src; document.body.appendChild(d); });
 

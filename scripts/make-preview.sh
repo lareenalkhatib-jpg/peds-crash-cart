@@ -10,4 +10,6 @@ rm -f preview/sw.js
 mkdir -p preview/img preview/fb
 cp img/* preview/img/
 cp fb/* preview/fb/
+mkdir -p preview/adult
+cp adult/* preview/adult/
 echo "Preview refreshed from the live app."

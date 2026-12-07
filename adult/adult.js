@@ -82,10 +82,12 @@
   function renderDefib() {
     const L = [
       ['VF / pulseless VT', 'Biphasic: the manufacturer\'s dose (usually 120–200 J); if unknown, the maximum. Monophasic: 360 J. Later shocks: same or higher.'],
-      ['Synchronised: narrow regular (SVT, flutter)', '50–100 J'],
-      ['Synchronised: narrow irregular (AF)', '120–200 J biphasic (200 J monophasic)'],
-      ['Synchronised: wide regular (monomorphic VT)', '100 J, increase if no response'],
-      ['Wide irregular (polymorphic VT / torsades)', 'Defibrillation dose (not synchronised)'],
+      ['Synchronised: atrial fibrillation', '200 J'],
+      ['Synchronised: atrial flutter', '200 J'],
+      ['Synchronised: narrow-complex tachycardia (SVT)', '100 J'],
+      ['Synchronised: monomorphic VT', '100 J'],
+      ['Polymorphic VT / torsades', 'Defibrillate (not synchronised, maximum energy)'],
+      ['Cardioversion (AHA 2025)', 'Use your defibrillator\'s recommended energy if it differs; if not known, the maximum. Increase the energy if the first shock fails.'],
       ['Transcutaneous pacing', 'Rate 60–80/min; increase the current until capture, then check a pulse. Give analgesia/sedation.'],
       ['Pads', 'Anterolateral (right below the clavicle and left mid-axillary line) or anteroposterior. Remove patches, dry the chest.'],
     ];

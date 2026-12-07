@@ -106,8 +106,9 @@
       <div class="arChoice" style="margin-top:10px"><button type="button" class="red" data-t="comp:yes" aria-pressed="${tComp === true}">Yes: unstable</button><button type="button" data-t="comp:no" aria-pressed="${tComp === false}">No: stable</button></div></div>`);
     if (tComp === true) {
       s.push(`<div class="arStep"><h3><span class="arN">3</span>Synchronised cardioversion</h3><div class="arDose">
-        <div class="urgent">⚡ Sedate if possible, but do not delay. Energy by rhythm:
-          <ul style="margin:6px 0 0"><li>Narrow regular (SVT, flutter): <b>50–100 J</b></li><li>Narrow irregular (AF): <b>120–200 J</b> biphasic</li><li>Wide regular (monomorphic VT): <b>100 J</b></li><li>Wide irregular (polymorphic VT): <b>defibrillate</b> (not synchronised)</li></ul></div>
+        <div class="urgent">⚡ Sedate if possible, but do not delay. Synchronised energy (AHA 2025):
+          <ul style="margin:6px 0 0"><li>Atrial fibrillation: <b>200 J</b></li><li>Atrial flutter: <b>200 J</b></li><li>Narrow-complex tachycardia (SVT): <b>100 J</b></li><li>Monomorphic VT: <b>100 J</b></li><li>Polymorphic VT: <b>defibrillate</b> (not synchronised, maximum energy)</li></ul>
+          <div style="margin-top:6px">Use your defibrillator's recommended energy if it differs; if not known, use the maximum. If the first shock fails, increase the energy.</div></div>
         <div>If the rhythm is <b>regular and narrow</b>, adenosine may be tried first if IV access is already in:${J('6 mg = 2 mL rapid push + 20 mL NS flush')}</div>
         <div>Then: expert consultation; amiodarone 150 mg over 10 min if it recurs.</div></div></div>`);
     }

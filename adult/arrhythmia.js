@@ -82,8 +82,8 @@
         <div><b>If atropine is ineffective:</b>
           <ul style="margin:6px 0 0">
             <li><b>Transcutaneous pacing</b> (see the Defib tab), and/or</li>
-            <li><b>Adrenaline infusion</b> 2–10 microgram/min, titrated to response, or</li>
-            <li><b>Dopamine infusion</b> 5–20 microgram/kg/min (not on the crash cart).</li></ul></div>
+            <li><b>Adrenaline infusion</b> 2–10 microgram/min, titrated to response (preparation: Emergency drugs tab), or</li>
+            <li><b>Dopamine infusion</b> 5–20 microgram/kg/min (not on the crash cart; preparation: Emergency drugs tab).</li></ul></div>
         <div><b>Consider:</b> expert consultation; transvenous pacing.</div>
         <div><b>Treat the cause:</b> hypoxia, acute MI, drugs (beta blockers, calcium-channel blockers, digoxin), hyperkalaemia, hypothermia, raised intracranial pressure.</div></div></div>`);
       s.push(`<div class="arStep"><h3><span class="arN">4</span>If pulseless arrest develops</h3><ul><li>Go to <b>Code Blue</b> and start the cardiac arrest pathway.</li></ul>

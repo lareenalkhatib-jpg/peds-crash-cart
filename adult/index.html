@@ -231,6 +231,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips button{background:#1d2228;border-color:#2c3136}:root:not([data-theme=light]) input,:root:not([data-theme=light]) select{border-color:#3a4048}}
 
 /* ---------- adult page ---------- */
+#defib li{display:block;padding:12px 0}#defib li b{white-space:normal;display:block;margin-bottom:4px}#defib li span+span{display:block;text-align:left!important;max-width:none!important;color:var(--muted,#4b5563)}
 :root{--zone:#1d4ed8;--zink:#ffffff;--bh:0px}
 .tabs{grid-template-columns:1.2fr 1.5fr 1fr .7fr .9fr}
 .wbox{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
@@ -381,7 +382,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="../admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px" id="ver">App version 1.7 · 7 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px" id="ver">App version 1.8 · 7 Dec 2026</p>
 </div></section>
 </div>
 <script>
@@ -425,13 +426,13 @@ document.getElementById('installClose').addEventListener('click',()=>{box.hidden
 
 </script>
 <script src="../modeswitch.js"></script>
-<script src="fig.js?v=28"></script>
-<script src="adult.js?v=28"></script>
-<script src="codeblue.js?v=28"></script>
-<script src="arrhythmia.js?v=28"></script>
+<script src="fig.js?v=29"></script>
+<script src="adult.js?v=29"></script>
+<script src="codeblue.js?v=29"></script>
+<script src="arrhythmia.js?v=29"></script>
 <script src="../fb/firebase-app-compat.js"></script>
 <script src="../fb/firebase-auth-compat.js"></script>
 <script src="../fb/firebase-firestore-compat.js"></script>
-<script src="../fb-config.js"></script>
-<script src="../auth-gate.js?v=28"></script>
+<script src="../fb-config.js?v=29"></script>
+<script src="../auth-gate.js?v=29"></script>
 </body></html>

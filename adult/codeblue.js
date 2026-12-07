@@ -175,11 +175,11 @@ body.cbDocked{padding-bottom:76px}
     const e = epi(), a = amio(), l = lido();
     if (S.rosc) {
       return [
-        ['o2', 'Oxygen: aim SpO₂ 92–98%. Avoid too much oxygen.'],
+        ['o2', 'Oxygen: 100% until SpO₂ can be measured reliably, then titrate to SpO₂ 90–98%.'],
         ['vent', 'Ventilate to PaCO₂ 35–45 mmHg (about 10 breaths/min). Waveform capnography.'],
-        ['bp', 'Blood pressure: systolic ≥ 90 mmHg, MAP ≥ 65 mmHg. Fluids and/or vasopressor infusion.'],
+        ['bp', 'Blood pressure: avoid hypotension; keep MAP ≥ 65 mmHg. Fluids and/or vasopressor infusion.'],
         ['ecg', '12-lead ECG now: STEMI or likely cardiac cause → urgent cardiology / cath lab.'],
-        ['temp', 'Temperature control: prevent fever; targeted temperature management if not following commands.'],
+        ['temp', 'Not following commands: temperature control 32–37.5 °C for at least 36 h; prevent fever.'],
         ['glu', 'Check glucose, electrolytes and blood gas; treat the cause.'],
         ['icu', 'Watch for seizures; arrange ICU care.'],
       ];
@@ -204,13 +204,13 @@ body.cbDocked{padding-bottom:76px}
         const nx = S.shockCycle === S.cycle ? S.shocks + 1 : S.shocks + 1;
         items.push(['nextdrug', nx < 2 ? 'Epinephrine after shock 2.' : nx % 2 === 0 ? `Next drug: epinephrine, after shock ${nx}.` : `Next drug: amiodarone or lidocaine, after shock ${nx}.`]);
       }
-      items.push(['air', S.airway ? 'Advanced airway in: 1 breath every 6 s (10/min), continuous compressions. ETCO₂ should be above 10 mmHg.' : 'Consider an advanced airway; use capnography.']);
+      items.push(['air', S.airway ? 'Advanced airway in: 1 breath every 6 s (10/min), continuous compressions. If ETCO₂ is low or falling, improve CPR quality.' : 'Consider an advanced airway; use capnography.']);
       items.push(['hs', 'Think of reversible causes (H’s and T’s). Use the search below.']);
     } else {
       items.push(['cpr', 'High-quality CPR for 2 minutes. Minimise pauses.', true]);
       items.push(['epi', epiDue ? `💉 Epinephrine NOW ${D(e, '')} IV/IO (1:10,000 minijet), as early as possible.` : `Epinephrine given ${mmss(sinceEpi)} ago. Next dose due in ${mmss(180 - sinceEpi)} (every 3–5 min): ${D(e, '')}.`, epiDue]);
       if (!S.access) items.push(['acc', 'Get IV or IO access (see the IO tab).', true]);
-      items.push(['air', S.airway ? 'Advanced airway in: 1 breath every 6 s (10/min), continuous compressions. ETCO₂ should be above 10 mmHg.' : 'Manage the airway: bag-mask 30:2; consider an advanced airway; use waveform capnography.']);
+      items.push(['air', S.airway ? 'Advanced airway in: 1 breath every 6 s (10/min), continuous compressions. If ETCO₂ is low or falling, improve CPR quality.' : 'Manage the airway: bag-mask 30:2; consider an advanced airway; use waveform capnography.']);
       items.push(['hs', `Look for reversible causes (H’s and T’s)${S.rhythm === 'PEA' ? '. PEA often has a treatable cause' : ''}. Use the search below.`]);
       items.push(['pulse', 'At the rhythm check: check a pulse only if there is an organised rhythm.']);
     }
@@ -304,7 +304,7 @@ body.cbDocked{padding-bottom:76px}
         <li>Rate 100–120 per minute; depth 5–6 cm; full chest recoil; pauses under 10 seconds.</li>
         <li>Heel of the hand on the lower half of the sternum, other hand on top.</li>
         <li>${S.airway ? 'Advanced airway: 1 breath every 6 seconds (10 per minute) with continuous compressions.' : 'No advanced airway: 30 compressions to 2 breaths.'}</li>
-        <li>Waveform capnography: ETCO₂ below 10 mmHg means CPR needs improving.</li>
+        <li>Continuous waveform capnography: if ETCO₂ is low or falling, reassess CPR quality.</li>
         <li>Switch compressors every 2 minutes (the timer tells you when).</li></ul></div>
       ${searchCard()}
       <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>

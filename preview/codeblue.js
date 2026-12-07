@@ -177,9 +177,9 @@ body.cbDocked{padding-bottom:76px}
       return [
         ['o2', 'Oxygen: aim SpO₂ 94–99%. Avoid too much oxygen.'],
         ['vent', 'Ventilate to normal CO₂ (check ETCO₂ / blood gas). Avoid over-ventilating.'],
-        ['bp', 'Blood pressure: avoid low BP. Fluids 10–20 mL/kg and/or vasoactive infusion as needed.'],
+        ['bp', 'Blood pressure: keep systolic and mean BP above the 10th percentile for age. Fluids 10–20 mL/kg and/or vasoactive infusion.'],
         ['glu', 'Check glucose and treat low glucose.'],
-        ['temp', 'Temperature: prevent fever; consider targeted temperature management.'],
+        ['temp', 'Temperature: if comatose, targeted temperature management (32–34 °C then 36–37.5 °C, or 36–37.5 °C throughout); avoid fever above 37.5 °C.'],
         ['ecg', '12-lead ECG, blood gas, electrolytes; look for the cause.'],
         ['sz', 'Watch for seizures; plan transfer to PICU.'],
       ];
@@ -234,7 +234,7 @@ body.cbDocked{padding-bottom:76px}
       `<b>Dextrose 10%</b>: ${W() ? fx(Math.min((M() != null && M() < 1 ? 2 : 5) * W(), 250)) + ' mL' : '5 mL/kg (newborn 2 mL/kg)'} IV/IO. Recheck glucose in 15 min.`,
       'No D10? Mix 1 mL D50 + 4 mL sterile water or NS = 5 mL D10.'] },
     { k: 'hypovolemia hypovolaemia bleeding haemorrhage hemorrhage dehydration shock fluid volume', t: 'Hypovolaemia (low volume / bleeding)', i: () => [
-      `<b>Isotonic fluid bolus</b> (NS or Ringer's lactate) 20 mL/kg: ${W() ? Math.round(Math.min(20 * W(), 1000)) + ' mL' : '20 mL/kg'}, rapidly. Newborn or heart disease: 10 mL/kg.`,
+      `<b>Isotonic fluid bolus</b> 10–20 mL/kg (balanced crystalloid such as Ringer's lactate preferred, or NS): ${W() ? Math.round(Math.min(10 * W(), 1000)) + '–' + Math.round(Math.min(20 * W(), 1000)) + ' mL' : '10–20 mL/kg'}, rapidly; reassess after each bolus. Heart disease or poor heart function: 5–10 mL/kg.`,
       'Bleeding: blood products early; control the bleeding.'] },
     { k: 'hypoxia hypoxaemia oxygen airway tube dope ventilation', t: 'Hypoxia', i: () => [
       '100% oxygen; check chest rise and ETCO₂.',
@@ -250,7 +250,7 @@ body.cbDocked{padding-bottom:76px}
     { k: 'toxins calcium channel blocker amlodipine verapamil nifedipine beta blocker propranolol', t: 'Toxins: calcium-channel or beta blockers', i: () => [`<b>Calcium gluconate 10%</b> ${Lc(calc(60, 3000, 100, 'mg'), '0.6 mL/kg')} IV/IO.`, 'Glucagon or high-dose insulin per toxicology (not on the cart). Call poison centre.'] },
     { k: 'thrombosis pulmonary embolism pe clot coronary', t: 'Thrombosis (pulmonary or coronary)', i: () => ['Consider thrombolysis per local protocol and specialist advice.'] },
     { k: 'torsades magnesium polymorphic long qt', t: 'Torsades de pointes', i: () => [`<b>Magnesium sulphate 10%</b> ${Lc(calc(50, 2000, 100, 'mg'), '50 mg/kg')} IV/IO (max 2 g), push in arrest.`] },
-    { k: 'anaphylaxis allergy allergic', t: 'Anaphylaxis', i: () => [`Arrest dose epinephrine IV/IO: ${L(epi(), '0.01 mg/kg')} (1:10,000), every 3–5 min.`, `Fluid bolus 20 mL/kg: ${W() ? Math.round(Math.min(20 * W(), 1000)) + ' mL' : '20 mL/kg'}.`] },
+    { k: 'anaphylaxis allergy allergic', t: 'Anaphylaxis', i: () => [`Arrest dose epinephrine IV/IO: ${L(epi(), '0.01 mg/kg')} (1:10,000), every 3–5 min.`, `Fluid bolus 10–20 mL/kg: ${W() ? Math.round(Math.min(10 * W(), 1000)) + '–' + Math.round(Math.min(20 * W(), 1000)) + ' mL' : '10–20 mL/kg'}; reassess after each bolus.`] },
   ];
   function drugHits(q) {
     const w = W(); const out = [];
@@ -318,7 +318,8 @@ body.cbDocked{padding-bottom:76px}
         <li><b>Children (1 year to puberty):</b> depth at least ⅓ of the chest, about 5 cm. Heel of one or two hands. Check the pulse at the carotid or femoral artery.</li>
         <li><b>Adolescents:</b> 5–6 cm.</li>
         <li>${S.airway ? 'Advanced airway: 1 breath every 2–3 seconds (20–30 per minute) with continuous compressions.' : 'No advanced airway: 15 compressions to 2 breaths (two rescuers); 30:2 if alone.'}</li>
-        <li>Switch compressors every 2 minutes (the timer tells you when).</li></ul></div>
+        <li>Switch compressors every 2 minutes (the timer tells you when).</li>
+        <li>Arterial line in place: aim for diastolic BP ≥ 25 mmHg (infants) or ≥ 30 mmHg (children). Intubated: ETCO₂ ≥ 20 mmHg is linked to better survival.</li></ul></div>
       ${searchCard()}
       <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
         <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>

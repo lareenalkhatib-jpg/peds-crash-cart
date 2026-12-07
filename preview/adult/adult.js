@@ -88,6 +88,7 @@
       ['Synchronised: monomorphic VT', '100 J'],
       ['Polymorphic VT / torsades', 'Defibrillate (not synchronised, maximum energy)'],
       ['Cardioversion (AHA 2025)', 'Use your defibrillator\'s recommended energy if it differs; if not known, the maximum. Increase the energy if the first shock fails.'],
+      ['Refractory VF (after 3 or more shocks)', 'Vector change (anteroposterior pads) or double sequential defibrillation: usefulness not established (AHA 2025).'],
       ['Transcutaneous pacing', 'Rate 60–80/min; increase the current until capture, then check a pulse. Give analgesia/sedation.'],
       ['Pads', 'Anterolateral (right below the clavicle and left mid-axillary line) or anteroposterior. Remove patches, dry the chest.'],
     ];

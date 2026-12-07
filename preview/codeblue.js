@@ -312,6 +312,9 @@ body.cbDocked{padding-bottom:76px}
         </div>
         <div class="cbStat">${showEpi() || S.epi.length ? `<div>Last epinephrine<b id="cbEpi">${S.epi.length ? '' : 'Not given'}</b></div>` : ''}${showShock() ? `<div>Next shock<b>${joules(S.shocks + 1) || 'enter weight'}</b></div>` : ''}${showEpi() ? `<div>Epinephrine dose<b>${epi() ? fx(epi().mg) + ' mg = ' + fx(epi().ml) + ' mL' : '—'}</b></div>` : ''}${showAA() ? `<div>Amiodarone dose<b>${amio() ? fx(amio().mg) + ' mg = ' + fx(amio().ml) + ' mL' : '—'}</b></div>` : ''}</div>
       </div>
+      ${searchCard()}
+      <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
+        <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
       <div class="cbCard"><h3>High-quality CPR</h3><ul style="margin:0;padding-left:20px;font-size:15px">
         <li>Rate 100–120 per minute; full chest recoil; pauses under 10 seconds.</li>
         <li><b>Infants (under 1 year):</b> depth at least ⅓ of the chest, about 4 cm. Use the <b>two-thumb encircling-hands technique</b>, or the <b>heel of one hand</b> if you cannot encircle the chest. The 2-finger technique is no longer recommended. Check the pulse at the brachial artery.</li>
@@ -320,9 +323,6 @@ body.cbDocked{padding-bottom:76px}
         <li>${S.airway ? 'Advanced airway: 1 breath every 2–3 seconds (20–30 per minute) with continuous compressions.' : 'No advanced airway: 15 compressions to 2 breaths (two rescuers); 30:2 if alone.'}</li>
         <li>Switch compressors every 2 minutes (the timer tells you when).</li>
         <li>Arterial line in place: aim for diastolic BP ≥ 25 mmHg (infants) or ≥ 30 mmHg (children). Intubated: ETCO₂ ≥ 20 mmHg is linked to better survival.</li></ul></div>
-      ${searchCard()}
-      <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
-        <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
       <p class="small">Decision support only. Based on PALS (AHA/AAP 2025). Follow the code leader.</p></div>`;
     bindStatic(); tick();
   }

@@ -301,15 +301,15 @@ body.cbDocked{padding-bottom:76px}
         </div>
         <div class="cbStat">${showEpi() || S.epi.length ? `<div>Last epinephrine<b id="cbEpi">${S.epi.length ? '' : 'Not given'}</b></div>` : ''}${showShock() ? `<div>Next shock<b>${joulesShort(S.shocks + 1)}</b></div>` : ''}${showEpi() ? `<div>Epinephrine dose<b>${epi() ? fx(epi().mg) + ' mg = ' + fx(epi().ml) + ' mL' : '—'}</b></div>` : ''}${showAA() ? `<div>Amiodarone dose<b>${S.amio < 2 ? fx(amio().mg) + ' mg = ' + fx(amio().ml) + ' mL' : 'Both given'}</b></div>` : ''}</div>
       </div>
+      ${searchCard()}
+      <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
+        <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
       <div class="cbCard"><h3>High-quality CPR</h3><ul style="margin:0;padding-left:20px;font-size:15px">
         <li>Rate 100–120 per minute; depth 5–6 cm; full chest recoil; pauses under 10 seconds.</li>
         <li>Heel of the hand on the lower half of the sternum, other hand on top.</li>
         <li>${S.airway ? 'Advanced airway: 1 breath every 6 seconds (10 per minute) with continuous compressions.' : 'No advanced airway: 30 compressions to 2 breaths.'}</li>
         <li>Continuous waveform capnography: if ETCO₂ is low or falling, reassess CPR quality.</li>
         <li>Switch compressors every 2 minutes (the timer tells you when).</li></ul></div>
-      ${searchCard()}
-      <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
-        <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
       <p class="small">Decision support only. Based on ACLS (AHA 2025). Follow the code leader.</p></div>`;
     bindStatic(); tick();
   }

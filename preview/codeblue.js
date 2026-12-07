@@ -53,6 +53,21 @@
 .cbTodo b.d{white-space:nowrap}
 .cbStat{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin-top:10px}
 .cbStat div{background:var(--panel);border-radius:10px;padding:8px 10px;font-size:14px}.cbStat b{display:block;font-size:20px}
+.cbLogG{max-height:300px;overflow:auto;font-size:15px}
+.cbEv{border:2px solid #111418;border-radius:12px;margin:0 0 10px;overflow:hidden}
+.cbEv>h4{margin:0;padding:8px 12px;background:#111418;color:#fff;font-size:16px}
+.cbEvB{padding:8px}
+.cbCy{border:1.5px solid var(--line);border-left:5px solid #b42318;border-radius:10px;margin:0 0 8px;padding:6px 10px;background:var(--bg)}
+.cbCy.r{border-left-color:#1e7a3c}
+.cbCy>b{display:block;font-size:14px;margin-bottom:2px}
+.cbCy ol{list-style:none;margin:0;padding:0}
+.cbCy li{display:flex;gap:10px;padding:4px 0;border-top:1px solid var(--line)}
+.cbCy li:first-child{border-top:0}
+.cbCy time{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.4em}
+.cbLV{position:fixed;inset:0;z-index:2000;background:var(--bg,#fff);display:flex;flex-direction:column}
+.cbLV header{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.cbLV header h3{margin:0;flex:1;font-size:18px}
+.cbLV .body{overflow:auto;padding:12px 16px 32px;flex:1;font-size:16px}
 .cbLog{max-height:240px;overflow:auto;font-size:15px;margin:0;padding:0;list-style:none}
 .cbLog li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.cbLog time{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.4em}
 .cbRes{display:grid;gap:10px;margin-top:10px}
@@ -80,11 +95,11 @@ body.cbDocked{padding-bottom:76px}
 
   // ---------- state ----------
   let S = load() || fresh();
-  function fresh() { return { active: false, start: 0, cycleStart: 0, cycle: 0, rhythm: null, awaiting: false, rosc: false, shocks: 0, shockCycle: 0, epiCycle: 0, aaCycle: 0, preFor: 0, chkFor: 0, epi: [], amio: 0, lido: 0, access: false, airway: false, log: [], done: {}, mute: false }; }
+  function fresh() { return { active: false, start: 0, cycleStart: 0, cycle: 0, rhythm: null, awaiting: false, rosc: false, shocks: 0, shockCycle: 0, epiCycle: 0, aaCycle: 0, preFor: 0, chkFor: 0, epi: [], amio: 0, lido: 0, access: false, airway: false, log: [], done: {}, mute: false, ev: 1, evC0: 1, roscAt: null }; }
   function load() { try { const x = JSON.parse(localStorage.getItem(KEY)); return x && x.active && now() - x.start < 4 * 3600e3 ? x : null; } catch (e) { return null; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   const el = () => (now() - S.start) / 1000;
-  function log(t) { S.log.unshift({ t: el(), text: t }); save(); }
+  function log(t) { S.log.unshift({ t: el(), text: t, ev: S.ev || 1, cy: S.rosc ? 0 : S.cycle - (S.evC0 || 1) + 1 }); save(); }
 
   // ---------- doses for the current weight ----------
   const W = () => (PEG.cur && PEG.cur.w) || null;
@@ -118,6 +133,40 @@ body.cbDocked{padding-bottom:76px}
   async function keepAwake() { try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
   document.addEventListener('visibilitychange', () => { if (S.active && document.visibilityState === 'visible') keepAwake(); });
 
+
+  // ---------- event log: grouped by event (arrest / re-arrest) and by 2-minute cycle ----------
+  function logGroups() {
+    const evs = [];
+    S.log.slice().reverse().forEach(x => {
+      const ev = x.ev || 1, key = x.cy == null ? 'x' : x.cy;
+      let E = evs.find(e => e.ev === ev); if (!E) { E = { ev, groups: [] }; evs.push(E); }
+      let G = E.groups[E.groups.length - 1]; if (!G || G.key !== key) { G = { key, items: [] }; E.groups.push(G); }
+      G.items.push(x);
+    });
+    evs.forEach(E => E.groups.forEach((G, i) => { G.from = G.items[0].t; const nx = E.groups[i + 1]; G.to = nx ? nx.items[0].t : null; }));
+    return evs;
+  }
+  const evTitle = E => `Event ${E.ev}: ${E.ev === 1 ? 'cardiac arrest' : 're-arrest'} at ${clock(E.groups[0].from)}`;
+  const gTitle = G => G.key === 0 ? `After ROSC (from ${clock(G.from)})` : G.key === 'x' ? 'Log' : `Cycle ${G.key} · ${clock(G.from)}${G.to != null ? '–' + clock(G.to) : ' onwards'}`;
+  function logHTML() {
+    if (!S.log.length) return '<p class="small">No events yet.</p>';
+    return logGroups().map(E => `<section class="cbEv"><h4>${evTitle(E)}</h4><div class="cbEvB">${E.groups.map(G => `<div class="cbCy${G.key === 0 ? ' r' : ''}"><b>${gTitle(G)}</b><ol>${G.items.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol></div>`).join('')}</div></section>`).join('');
+  }
+  function logText() {
+    const out = ['Code Blue log, ' + new Date(S.start).toLocaleDateString() + ', started ' + clock(0)];
+    logGroups().forEach(E => { out.push('', '=== ' + evTitle(E).toUpperCase() + ' ==='); E.groups.forEach(G => { out.push('--- ' + gTitle(G) + ' ---'); G.items.forEach(x => out.push('  ' + clock(x.t) + '  ' + x.text)); }); });
+    return out.join('\n');
+  }
+  function copyLog(b) { (navigator.clipboard ? navigator.clipboard.writeText(logText()) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; }, () => { b.textContent = 'Copy not allowed'; }); }
+  function viewLog() {
+    const v = document.createElement('div'); v.className = 'cbLV'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Event log');
+    v.innerHTML = `<header><h3>Event log</h3><button type="button" class="cbB" data-lv="copy" style="flex:none">Copy log</button><button type="button" class="cbB" data-lv="close" style="flex:none">✕ Close</button></header><div class="body">${logHTML()}</div>`;
+    v.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; if (b.dataset.lv === 'close') v.remove(); else copyLog(b); });
+    document.body.appendChild(v);
+  }
+  const evCyc = () => S.cycle - (S.evC0 || 1) + 1;
+  const cycLabel = () => ((S.ev || 1) > 1 ? 'Event ' + S.ev + ' · ' : '') + 'Cycle ' + evCyc();
+
   // ---------- actions ----------
   function startCode() {
     S = fresh(); S.active = true; S.start = now(); S.cycleStart = now(); S.cycle = 1; S.mute = false;
@@ -131,17 +180,17 @@ body.cbDocked{padding-bottom:76px}
     if (!S.active) return;
     const prev = S.rhythm; S.rhythm = r;
     if (atCheck || S.awaiting) {
-      log(`Rhythm check ${S.cycle}: ${RH[r]}`);
+      log(`Rhythm check, cycle ${evCyc()}: ${RH[r]}`);
       S.awaiting = false; S.done = {};
-      if (r === 'ROSC') { S.rosc = true; log('ROSC. Start post-arrest care.'); }
-      else { S.rosc = false; S.cycle += 1; S.cycleStart = now(); log(`Cycle ${S.cycle}: resume CPR${shockable(r) ? ' after the shock' : ''}.`); }
+      if (r === 'ROSC') { S.rosc = true; S.roscAt = el(); log('ROSC. Start post-arrest care.'); }
+      else { S.rosc = false; S.cycle += 1; S.cycleStart = now(); log(`Cycle ${evCyc()}: resume CPR${shockable(r) ? ' after the shock' : ''}.`); }
     } else if (r !== prev) {
       log(`Rhythm: ${RH[r]}`);
-      if (r === 'ROSC') { S.rosc = true; S.done = {}; log('ROSC. Start post-arrest care.'); }
+      if (r === 'ROSC') { S.rosc = true; S.roscAt = el(); S.done = {}; log('ROSC. Start post-arrest care.'); }
     }
     save(); renderAll();
   }
-  function reArrest() { S.rosc = false; S.rhythm = null; S.awaiting = false; S.cycle += 1; S.cycleStart = now(); S.done = {}; log('Re-arrest. CPR restarted.'); save(); renderAll(); }
+  function reArrest() { S.rosc = false; S.roscAt = null; S.rhythm = null; S.awaiting = false; S.ev = (S.ev || 1) + 1; S.cycle += 1; S.evC0 = S.cycle; S.cycleStart = now(); S.done = {}; log(`Re-arrest (event ${S.ev}). CPR restarted.`); save(); renderAll(); }
   function act(k) {
     if (!S.active) return;
     if (k === 'shock') { S.shocks += 1; S.shockCycle = S.cycle; log(`Shock ${S.shocks} given${W() ? ': ' + joules(S.shocks) : ''}. Resume CPR now.`); }
@@ -313,8 +362,8 @@ body.cbDocked{padding-bottom:76px}
         <div class="cbStat">${showEpi() || S.epi.length ? `<div>Last epinephrine<b id="cbEpi">${S.epi.length ? '' : 'Not given'}</b></div>` : ''}${showShock() ? `<div>Next shock<b>${joules(S.shocks + 1) || 'enter weight'}</b></div>` : ''}${showEpi() ? `<div>Epinephrine dose<b>${epi() ? fx(epi().mg) + ' mg = ' + fx(epi().ml) + ' mL' : '—'}</b></div>` : ''}${showAA() ? `<div>Amiodarone dose<b>${amio() ? fx(amio().mg) + ' mg = ' + fx(amio().ml) + ' mL' : '—'}</b></div>` : ''}</div>
       </div>
       ${searchCard()}
-      <div class="cbCard"><h3>Event log</h3><ol class="cbLog" id="cbLog">${S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol>
-        <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
+      <div class="cbCard"><h3>Event log</h3><div class="cbLogG" id="cbLog">${logHTML()}</div>
+        <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="viewlog">View log</button><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
       <div class="cbCard"><h3>High-quality CPR</h3><ul style="margin:0;padding-left:20px;font-size:15px">
         <li>Rate 100–120 per minute; full chest recoil; pauses under 10 seconds.</li>
         <li><b>Infants (under 1 year):</b> depth at least ⅓ of the chest, about 4 cm. Use the <b>two-thumb encircling-hands technique</b>, or the <b>heel of one hand</b> if you cannot encircle the chest. The 2-finger technique is no longer recommended. Check the pulse at the brachial artery.</li>
@@ -332,7 +381,7 @@ body.cbDocked{padding-bottom:76px}
       <div class="cbChips">${['High potassium', 'Low glucose', 'Hypovolaemia', 'Hypoxia', 'Acidosis', 'Tension', 'Tamponade', 'Opioid', 'Tricyclic', 'Torsades', 'Hypothermia', 'Anaphylaxis'].map(c => `<button type="button" data-q="${c}">${c}</button>`).join('')}</div>
       <div class="cbRes" id="cbRes"></div></div>`;
   }
-  function bindStatic() {
+  function bindStatic() { const lg = root.querySelector('#cbLog'); if (lg) lg.scrollTop = lg.scrollHeight;
     const wI = root.querySelector('#cbW');
     if (wI) wI.addEventListener('change', () => { const main = document.getElementById('w'); main.value = wI.value; main.dispatchEvent(new Event('input')); });
     const q = root.querySelector('#cbQ'); if (q) { q.value = lastQ; q.addEventListener('input', () => { lastQ = q.value; search(q.value); }); search(lastQ); }
@@ -351,7 +400,8 @@ body.cbDocked{padding-bottom:76px}
     else if (a === 'mute') { S.mute = !S.mute; save(); renderAll(); }
     else if (a === 'rearrest') reArrest();
     else if (a === 'chgrh') { rhOpen = true; renderAll(); }
-    else if (a === 'copy') { const txt = 'Code Blue log, started ' + new Date(S.start).toLocaleDateString() + ' ' + clock(0) + '\n' + S.log.slice().reverse().map(x => clock(x.t) + '  ' + x.text).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; }, () => { b.textContent = 'Copy not allowed'; }); }
+    else if (a === 'copy') copyLog(b);
+    else if (a === 'viewlog') viewLog();
     else act(a);
   });
   root.addEventListener('change', e => {
@@ -388,25 +438,25 @@ body.cbDocked{padding-bottom:76px}
     total.textContent = mmss(el());
     const eb = root.querySelector('#cbActs [data-a=epi]'); if (eb && eb.classList.contains('on') && dueEpi()) { renderAll(); return; }
     const ew = root.querySelector('.cbTodo input[data-k=epiw], .cbTodo input[data-k=epi]'); if (ew && ew.checked && dueEpi()) { renderAll(); return; }
-    const epiEl = root.querySelector('#cbEpi'); if (epiEl && S.epi.length) { const s = el() - S.epi[S.epi.length - 1]; epiEl.textContent = mmss(s) + ' ago' + (s >= 180 ? ' · DUE' : ''); }
+    const epiEl = root.querySelector('#cbEpi'); if (epiEl && S.epi.length) { const last = S.epi[S.epi.length - 1]; if (S.rosc && S.roscAt != null && S.roscAt >= last) epiEl.textContent = mmss(S.roscAt - last) + ' before ROSC · stopped'; else { const s = el() - last; epiEl.textContent = mmss(s) + ' ago' + (s >= 180 ? ' · DUE' : ''); } }
     if (S.rosc) { clock.className = 'cbClock rosc'; tim.textContent = 'ROSC'; ph.textContent = 'Post-arrest care'; bar.style.width = '100%'; cyc.textContent = ''; showOverlay(''); dock.className = 'cbDock rosc'; dock.querySelector('#cbDT').textContent = 'ROSC'; dock.querySelector('#cbDP').textContent = 'Post-arrest care'; dock.querySelector('#cbDS').textContent = 'Code ' + mmss(el()); return; }
     const c = (now() - S.cycleStart) / 1000;
-    cyc.textContent = 'Cycle ' + S.cycle;
+    cyc.textContent = cycLabel();
     tim.textContent = mmss(Math.min(c, CYCLE));
     bar.style.width = Math.min(100, c / CYCLE * 100) + '%';
     let phase = 'cpr';
     if (c >= CYCLE) phase = 'chk'; else if (c >= CD) phase = 'cd'; else if (c >= PRE) phase = 'pre';
     clock.className = 'cbClock' + (phase === 'cpr' ? '' : ' ' + phase);
     ph.textContent = phase === 'cpr' ? (S.rhythm ? 'CPR: push hard and fast' : 'CPR: check the rhythm') : phase === 'pre' ? '⚡ PRE-CHARGE · next compressor ready' : phase === 'cd' ? 'Switching in ' + Math.ceil(CYCLE - c) : 'RHYTHM CHECK';
-    dock.className = 'cbDock' + (phase === 'cpr' ? '' : ' ' + phase); dock.querySelector('#cbDT').textContent = mmss(Math.min(c, CYCLE)); dock.querySelector('#cbDP').textContent = ph.textContent; dock.querySelector('#cbDS').innerHTML = 'Cycle ' + S.cycle + '<br>Code ' + mmss(el());
-    if (phase === 'pre' && S.preFor !== S.cycle) { S.preFor = S.cycle; beep(660, 180, 2); buzz([150, 80, 150]); log(`Cycle ${S.cycle}, 1:45: pre-charge the defibrillator; next compressor ready.`); renderLogOnly(); }
+    dock.className = 'cbDock' + (phase === 'cpr' ? '' : ' ' + phase); dock.querySelector('#cbDT').textContent = mmss(Math.min(c, CYCLE)); dock.querySelector('#cbDP').textContent = ph.textContent; dock.querySelector('#cbDS').innerHTML = cycLabel() + '<br>Code ' + mmss(el());
+    if (phase === 'pre' && S.preFor !== S.cycle) { S.preFor = S.cycle; beep(660, 180, 2); buzz([150, 80, 150]); log(`Cycle ${evCyc()}, 1:45: pre-charge the defibrillator; next compressor ready.`); renderLogOnly(); }
     if (phase === 'chk' && S.chkFor !== S.cycle) { S.chkFor = S.cycle; beep(440, 700, 1); buzz([400]); }
     S.awaiting = phase === 'chk';
     if (phase === 'cd') { const n = Math.ceil(CYCLE - c); if (n !== lastSec) { beep(990, 120, 1); buzz(80); lastSec = n; } if (paneVisible()) showOverlay('cd', n); else showOverlay(''); }
     else if (phase === 'chk') { if (paneVisible()) showOverlay('chk', 0, c - CYCLE); else showOverlay(''); }
     else showOverlay('');
   }
-  function renderLogOnly() { const l = root.querySelector('#cbLog'); if (l) l.innerHTML = S.log.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join(''); }
+  function renderLogOnly() { const l = root.querySelector('#cbLog'); if (l) { l.innerHTML = logHTML(); l.scrollTop = l.scrollHeight; } }
   setInterval(tick, 250);
   let lastW = null;
   window.addEventListener('peg:calc', () => { const w = W(); if (w !== lastW) { lastW = w; renderAll(); } });

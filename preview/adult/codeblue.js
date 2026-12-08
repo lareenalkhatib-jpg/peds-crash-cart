@@ -429,13 +429,17 @@ body.cbDocked{padding-bottom:76px}
     if (f) f.addEventListener('submit', e => { e.preventDefault(); const v = root.querySelector('#cbTypeI').value; const r = parseRhythm(v); const m = root.querySelector('#cbTypeMsg'); if (!r) { m.textContent = 'Not recognised. Try VF, VT, PEA, asystole or ROSC.'; return; } rhOpen = false; setRhythm(r, S.awaiting); goDo(); });
   }
   let lastQ = '', rhOpen = false;
-  const goDo = () => setTimeout(() => { const d = root.querySelector('#cbDo'); if (!d) return; let off = 8; ['bar', 'tabs'].forEach(id => { const el = document.getElementById(id); if (el && getComputedStyle(el).position === 'sticky') off += el.getBoundingClientRect().height; }); window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - off, behavior: 'smooth' }); }, 50);
+  // Scroll so an element sits just below the sticky header and tabs.
+  function goEl(d) { if (!d) return; let off = 8; ['bar', 'tabs'].forEach(id => { const el = document.getElementById(id); if (el && getComputedStyle(el).position === 'sticky') off += el.getBoundingClientRect().height; }); window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - off, behavior: 'smooth' }); }
+  const goDo = () => setTimeout(() => goEl(root.querySelector('#cbDo')), 60);
+  // After starting: timer at the top, rhythm choice right below (a missing-weight warning stays in view).
+  const goStart = () => setTimeout(() => goEl(root.querySelector('.cb > .cbWarn') || root.querySelector('#cbClock')), 60);
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.rh) { rhOpen = false; setRhythm(b.dataset.rh, S.awaiting); goDo(); return; }
     if (b.dataset.q) { lastQ = b.dataset.q.toLowerCase().replace('high potassium', 'potassium high').replace('low glucose', 'glucose'); const q = root.querySelector('#cbQ'); q.value = lastQ; search(lastQ); return; }
     const a = b.dataset.a; if (!a) return;
-    if (a === 'start') { if (S.active && !confirm('Start a new code? The current log will be cleared.')) return; startCode(); }
+    if (a === 'start') { if (S.active && !confirm('Start a new code? The current log will be cleared.')) return; startCode(); goStart(); }
     else if (a === 'end') endCode();
     else if (a === 'mute') { S.mute = !S.mute; save(); renderAll(); }
     else if (a === 'rearrest') reArrest();

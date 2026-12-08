@@ -16,7 +16,6 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:12p
 h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0}
 h2{font-size:21px;margin:26px 0 10px}
 .small{font-size:14px;color:var(--mute)}
-.feat{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);margin-bottom:8px}.feat .btn{white-space:nowrap}
 a{color:#2563c9}
 .btn{font:inherit;font-size:15px;font-weight:600;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .btn:disabled{opacity:.5}
@@ -85,10 +84,6 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <p class="small">Opens are recorded when an approved user opens the app while online (at most once every 30 minutes per phone). Uses with no internet are not counted.</p>
 
-  <h2>AI ECG reading (adult app)</h2>
-  <div class="feat"><div><b id="ecgState">Checking…</b><div class="small" id="ecgInfo">Staff take or upload a 12-lead ECG photo in the adult app (ECG tab) and get an AI reading with suggested next steps. It needs the one-time setup (Anthropic API key and the server function) before it works. Admins can always test it; staff only see it when it is on.</div></div>
-   <button class="btn" id="ecgToggle" disabled>…</button></div>
-
   <h2>All users</h2>
   <div class="tools"><input id="q" type="text" placeholder="Search name, email or department" aria-label="Search users">
    <select id="fStatus" aria-label="Filter by status"><option value="">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="deactivated">Deactivated</option><option value="rejected">Rejected</option></select></div>
@@ -132,23 +127,8 @@ auth.onAuthStateChanged(async u=>{
   $('me').textContent=u.email;view('vAdmin');
   db.collection('users').onSnapshot(s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>alertErr(e));
   loadEvents();
-  watchFeatures();
  }catch(e){alertErr(e)}
 });
-let ecgOn=false;
-function watchFeatures(){
- db.doc('settings/features').onSnapshot(d=>{
-  ecgOn=!!(d.exists&&d.data().ecgAI===true);
-  $('ecgState').textContent=ecgOn?'On: approved staff can use it':'Off: only admins can see and test it';
-  $('ecgState').style.color=ecgOn?'var(--ok)':'';
-  const b=$('ecgToggle');b.disabled=false;b.textContent=ecgOn?'Switch off':'Switch on for staff';b.className=ecgOn?'btn no':'btn ok';
- },e=>{$('ecgState').textContent='Could not read the setting. Publish the latest firestore.rules first.';});
- $('ecgToggle').onclick=async()=>{
-  if(!ecgOn&&!confirm('Switch AI ECG reading on for all approved staff? Only do this after the setup is finished and tested, and the hospital has approved sending de-identified ECG photos to the AI service.'))return;
-  $('ecgToggle').disabled=true;
-  try{await db.doc('settings/features').set({ecgAI:!ecgOn,ecgChangedAt:FV.serverTimestamp(),ecgChangedBy:meUid},{merge:true})}catch(e){alertErr(e);$('ecgToggle').disabled=false}
- };
-}
 function alertErr(e){const p=document.createElement('p');p.className='small';p.style.color='var(--warn)';p.textContent='Error: '+(e&&e.message||e);document.querySelector('.wrap').prepend(p)}
 
 async function loadEvents(){

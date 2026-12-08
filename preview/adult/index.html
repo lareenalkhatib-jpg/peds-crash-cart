@@ -341,7 +341,6 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
     <button type="button" role="tab" data-t="air" aria-selected="false">Airway</button>
     <button type="button" role="tab" data-t="io" aria-selected="false">IO</button>
     <button type="button" role="tab" data-t="defib" aria-selected="false">Defib</button>
-    <button type="button" role="tab" data-t="ecg" aria-selected="false" hidden>🫀 ECG</button>
   </div>
 
   <div class="pane" id="p-cb" role="tabpanel" hidden>
@@ -370,7 +369,6 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
   <div class="pane" id="p-io" role="tabpanel" hidden><div id="ioBox"></div></div>
 
   <div class="pane" id="p-defib" role="tabpanel" hidden><ul class="list" id="defib"></ul></div>
-  <div class="pane" id="p-ecg" role="tabpanel" hidden><div id="ecgRoot"></div></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -379,7 +377,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="../admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px" id="ver">App version 1.21 · 7 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px" id="ver">App version 1.22 · 7 Dec 2026</p>
 </div></section>
 </div>
 <script>
@@ -423,14 +421,13 @@ document.getElementById('installClose').addEventListener('click',()=>{box.hidden
 
 </script>
 <script src="../modeswitch.js"></script>
-<script src="fig.js?v=42"></script>
-<script src="adult.js?v=42"></script>
-<script src="codeblue.js?v=42"></script>
-<script src="arrhythmia.js?v=42"></script>
+<script src="fig.js?v=43"></script>
+<script src="adult.js?v=43"></script>
+<script src="codeblue.js?v=43"></script>
+<script src="arrhythmia.js?v=43"></script>
 <script src="../fb/firebase-app-compat.js"></script>
 <script src="../fb/firebase-auth-compat.js"></script>
 <script src="../fb/firebase-firestore-compat.js"></script>
-<script src="../fb-config.js?v=42"></script>
-<script src="../auth-gate.js?v=42"></script>
-<script src="ecg.js?v=42"></script>
+<script src="../fb-config.js?v=43"></script>
+<script src="../auth-gate.js?v=43"></script>
 </body></html>

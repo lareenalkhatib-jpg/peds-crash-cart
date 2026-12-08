@@ -138,7 +138,7 @@
   document.addEventListener('click', e => { const z = document.querySelector('.zoom'); if (z) { z.remove(); return; } const im = e.target.closest('.kit img'); if (!im) return; const d = document.createElement('div'); d.className = 'zoom'; d.innerHTML = '<img alt=""><p>Tap anywhere to close</p>'; d.querySelector('img').src = im.src; document.body.appendChild(d); });
 
   // ---------- tabs ----------
-  const TABS = ['cb', 'drugs', 'air', 'io', 'defib', 'ecg'];
+  const TABS = ['cb', 'drugs', 'air', 'io', 'defib'];
   function showTab(t) { document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t))); TABS.forEach(k => { $('p-' + k).hidden = k !== t; }); try { localStorage.setItem('adultTab', t); } catch (e) {} }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.t); });
   try { const t = localStorage.getItem('adultTab'); if (TABS.includes(t)) showTab(t); } catch (e) {}

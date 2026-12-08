@@ -56,17 +56,5 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow update, delete: if false;
     }
-
-    // App feature switches (for example the AI ECG reading). Admins change them in admin.html.
-    match /settings/{doc} {
-      allow read: if approved() || isAdmin();
-      allow write: if isAdmin();
-    }
-
-    // AI ECG daily use counts. Written only by the server function; admins can read them.
-    match /ecgUsage/{uid} {
-      allow read: if isAdmin();
-      allow write: if false;
-    }
   }
 }

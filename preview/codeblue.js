@@ -68,6 +68,17 @@
 .cbLV header{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 .cbLV header h3{margin:0;flex:1;font-size:18px}
 .cbLV .body{overflow:auto;padding:12px 16px 32px;flex:1;font-size:16px}
+.cbLV header .cbB{flex:none;min-height:44px;padding:6px 12px}
+.cbEdit{display:grid;gap:8px}
+.cbEdR{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
+.cbEdR textarea{grid-column:1/-1;font:inherit;font-size:16px;line-height:1.35;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 8px;resize:vertical;box-sizing:border-box;width:100%}
+.cbEdR input,.cbEdR textarea{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 8px;min-width:0;box-sizing:border-box}
+.cbEdR input[type=time]{width:10em;max-width:100%}
+.cbEdR button{font:inherit;font-size:18px;min-height:44px;min-width:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.cbEdR .add{font-size:15px;font-weight:800;background:#1e7a3c;color:#fff;border:0;padding:0 12px}
+.cbEdAdd{border:2px dashed #1e7a3c}
+.cbEdH{font-weight:800;font-size:14px;margin:10px 0 2px;color:var(--mute)}
+.cbEdM{font-size:12px;font-weight:700;color:var(--mute);margin-left:4px}
 .cbLog{max-height:240px;overflow:auto;font-size:15px;margin:0;padding:0;list-style:none}
 .cbLog li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}.cbLog time{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.4em}
 .cbRes{display:grid;gap:10px;margin-top:10px}
@@ -150,19 +161,61 @@ body.cbDocked{padding-bottom:76px}
   const gTitle = G => G.key === 0 ? `After ROSC (from ${clock(G.from)})` : G.key === 'x' ? 'Log' : `Cycle ${G.key} · ${clock(G.from)}${G.to != null ? '–' + clock(G.to) : ' onwards'}`;
   function logHTML() {
     if (!S.log.length) return '<p class="small">No events yet.</p>';
-    return logGroups().map(E => `<section class="cbEv"><h4>${evTitle(E)}</h4><div class="cbEvB">${E.groups.map(G => `<div class="cbCy${G.key === 0 ? ' r' : ''}"><b>${gTitle(G)}</b><ol>${G.items.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}</span></li>`).join('')}</ol></div>`).join('')}</div></section>`).join('');
+    return logGroups().map(E => `<section class="cbEv"><h4>${evTitle(E)}</h4><div class="cbEvB">${E.groups.map(G => `<div class="cbCy${G.key === 0 ? ' r' : ''}"><b>${gTitle(G)}</b><ol>${G.items.map(x => `<li><time>${clock(x.t)}</time><span>${esc(x.text)}${x.ed ? `<span class="cbEdM">(${x.ed})</span>` : ''}</span></li>`).join('')}</ol></div>`).join('')}</div></section>`).join('');
   }
   function logText() {
     const out = ['Code Blue log, ' + new Date(S.start).toLocaleDateString() + ', started ' + clock(0)];
-    logGroups().forEach(E => { out.push('', '=== ' + evTitle(E).toUpperCase() + ' ==='); E.groups.forEach(G => { out.push('--- ' + gTitle(G) + ' ---'); G.items.forEach(x => out.push('  ' + clock(x.t) + '  ' + x.text)); }); });
+    logGroups().forEach(E => { out.push('', '=== ' + evTitle(E).toUpperCase() + ' ==='); E.groups.forEach(G => { out.push('--- ' + gTitle(G) + ' ---'); G.items.forEach(x => out.push('  ' + clock(x.t) + '  ' + x.text + (x.ed ? ' (' + x.ed + ')' : ''))); }); });
     return out.join('\n');
   }
   function copyLog(b) { (navigator.clipboard ? navigator.clipboard.writeText(logText()) : Promise.reject()).then(() => { b.textContent = 'Copied ✓'; }, () => { b.textContent = 'Copy not allowed'; }); }
-  function viewLog() {
+  // ---------- editing the log ----------
+  const hms = t => { const d = new Date(S.start + t * 1000); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join(':'); };
+  function fromHms(v) {
+    const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(v || ''); if (!m) return null;
+    const d = new Date(S.start); d.setHours(+m[1], +m[2], +(m[3] || 0), 0);
+    let t = (d - S.start) / 1000; if (t < -12 * 3600) t += 86400; if (t > 12 * 3600) t -= 86400; return t;
+  }
+  function placeAt(x) { // event and cycle follow the entry just before this time
+    const prev = S.log.filter(y => y !== x && y.t <= x.t).sort((p, q) => q.t - p.t)[0] || S.log.filter(y => y !== x).sort((p, q) => p.t - q.t)[0];
+    if (prev) { x.ev = prev.ev || 1; x.cy = prev.cy; }
+  }
+  const sortLog = () => S.log.sort((p, q) => q.t - p.t);
+  function editHTML() {
+    const nowT = S.active ? el() : (S.log.length ? S.log[0].t : 0);
+    return `<div class="cbEdit"><div class="cbEdH">Add a missed entry</div>
+      <div class="cbEdR cbEdAdd"><input type="time" step="1" value="${hms(nowT)}" data-en="t" aria-label="Time"><button type="button" class="add" data-lv="add">＋ Add</button><textarea rows="2" maxlength="200" placeholder="What happened, e.g. glucose 2.1, dextrose given" data-en="text" aria-label="What happened"></textarea></div>
+      <div class="cbEdH">Entries (oldest first). Changes save straight away.</div>
+      ${S.log.map((x, i) => [x, i]).reverse().map(([x, i]) => `<div class="cbEdR"><input type="time" step="1" value="${hms(x.t)}" data-i="${i}" data-ef="t" aria-label="Time"><button type="button" data-lv="del" data-i="${i}" aria-label="Delete entry">🗑</button><textarea rows="2" maxlength="200" data-i="${i}" data-ef="text" aria-label="Entry">${esc(x.text)}</textarea></div>`).join('') || '<p class="small">No entries yet.</p>'}</div>`;
+  }
+  function refreshLog() { save(); const l = root.querySelector('#cbLog'); if (l) l.innerHTML = logHTML(); }
+  function viewLog(edit) {
     const v = document.createElement('div'); v.className = 'cbLV'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Event log');
-    v.innerHTML = `<header><h3>Event log</h3><button type="button" class="cbB" data-lv="copy" style="flex:none">Copy log</button><button type="button" class="cbB" data-lv="close" style="flex:none">✕ Close</button></header><div class="body">${logHTML()}</div>`;
-    v.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; if (b.dataset.lv === 'close') v.remove(); else copyLog(b); });
-    document.body.appendChild(v);
+    let mode = !!edit;
+    const draw = () => {
+      const y = v.querySelector('.body') ? v.querySelector('.body').scrollTop : 0;
+      v.innerHTML = `<header><h3>${mode ? 'Edit log' : 'Event log'}</h3>${mode ? '' : '<button type="button" class="cbB" data-lv="copy">Copy</button>'}<button type="button" class="cbB" data-lv="mode">${mode ? '✓ Done' : '✏️ Edit'}</button><button type="button" class="cbB" data-lv="close">✕</button></header><div class="body">${mode ? editHTML() : logHTML()}</div>`;
+      v.querySelector('.body').scrollTop = y;
+    };
+    v.addEventListener('click', e => {
+      const b = e.target.closest('[data-lv]'); if (!b) return; const k = b.dataset.lv;
+      if (k === 'close') { v.remove(); return; }
+      if (k === 'copy') { copyLog(b); return; }
+      if (k === 'mode') { mode = !mode; draw(); return; }
+      if (k === 'del') { const x = S.log[+b.dataset.i]; if (x && confirm('Delete this entry?\n\n' + clock(x.t) + '  ' + x.text)) { S.log.splice(+b.dataset.i, 1); refreshLog(); draw(); } return; }
+      if (k === 'add') {
+        const ti = v.querySelector('[data-en=t]'), te = v.querySelector('[data-en=text]'), text = te.value.trim(), t = fromHms(ti.value);
+        if (!text) { te.focus(); return; } if (t == null) { ti.focus(); return; }
+        const x = { t, text, ev: S.ev || 1, cy: 0, ed: 'added' }; placeAt(x); S.log.push(x); sortLog(); refreshLog(); draw();
+      }
+    });
+    v.addEventListener('change', e => {
+      const t = e.target; if (!t.dataset.ef) return; const x = S.log[+t.dataset.i]; if (!x) return;
+      if (t.dataset.ef === 'text') { const val = t.value.trim(); if (!val || val === x.text) { t.value = x.text; return; } x.text = val; if (!x.ed) x.ed = 'edited'; refreshLog(); return; }
+      const nt = fromHms(t.value); if (nt == null || nt === x.t) return;
+      x.t = nt; if (!x.ed) x.ed = 'edited'; placeAt(x); sortLog(); refreshLog(); draw();
+    });
+    draw(); document.body.appendChild(v);
   }
   const evCyc = () => S.cycle - (S.evC0 || 1) + 1;
   const cycLabel = () => ((S.ev || 1) > 1 ? 'Event ' + S.ev + ' · ' : '') + 'Cycle ' + evCyc();
@@ -363,7 +416,7 @@ body.cbDocked{padding-bottom:76px}
       </div>
       ${searchCard()}
       <div class="cbCard"><h3>Event log</h3><div class="cbLogG" id="cbLog">${logHTML()}</div>
-        <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="viewlog">View log</button><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
+        <div class="cbBtns" style="margin-top:10px"><button type="button" class="cbB" data-a="viewlog">View log</button><button type="button" class="cbB" data-a="editlog">✏️ Edit log</button><button type="button" class="cbB" data-a="copy">Copy log</button></div></div>
       <div class="cbCard"><h3>High-quality CPR</h3><ul style="margin:0;padding-left:20px;font-size:15px">
         <li>Rate 100–120 per minute; full chest recoil; pauses under 10 seconds.</li>
         <li><b>Infants (under 1 year):</b> depth at least ⅓ of the chest, about 4 cm. Use the <b>two-thumb encircling-hands technique</b>, or the <b>heel of one hand</b> if you cannot encircle the chest. The 2-finger technique is no longer recommended. Check the pulse at the brachial artery.</li>
@@ -402,6 +455,7 @@ body.cbDocked{padding-bottom:76px}
     else if (a === 'chgrh') { rhOpen = true; renderAll(); }
     else if (a === 'copy') copyLog(b);
     else if (a === 'viewlog') viewLog();
+    else if (a === 'editlog') viewLog(true);
     else act(a);
   });
   root.addEventListener('change', e => {

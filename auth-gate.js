@@ -36,6 +36,8 @@
   function openApp(name, isAdmin) {
     $('gate').hidden = true; $('appRoot').hidden = false; opened = true;
     $('who').textContent = name || '';
+    window.PC_USER = { name: name || '', admin: !!isAdmin };
+    try { window.dispatchEvent(new CustomEvent('pc-open', { detail: window.PC_USER })); } catch (e) {}
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
   }
   function lock(view) { opened = false; ls.del('pcAccess'); show(view); }

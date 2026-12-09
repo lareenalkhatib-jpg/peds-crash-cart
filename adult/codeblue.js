@@ -276,6 +276,8 @@ body.cbDocked{padding-bottom:76px}
     const sinceEpi = S.epi.length ? el() - S.epi[S.epi.length - 1] : null;
     const epiDue = S.epi.length === 0 || sinceEpi >= 180;
     const e = epi(), a = amio(), l = lido();
+    const nEpi = () => `<b>epinephrine</b> ${D(e, '')} IV/IO (1:10,000 minijet)`;
+    const nAA = () => (S.amio < 2 ? `<b>amiodarone</b> ${D(a, '')} (${S.amio === 0 ? '1st dose' : '2nd dose'}), <i>or</i> ` : '') + `<b>lidocaine</b> ${S.lido === 0 ? '1–1.5 mg/kg' : '0.5–0.75 mg/kg'}${W() ? ' = ' + D(l, '') : ''}`;
     if (S.rosc) {
       return [
         ['o2', 'Oxygen: 100% until SpO₂ can be measured reliably, then titrate to SpO₂ 90–98%.'],
@@ -302,11 +304,11 @@ body.cbDocked{padding-bottom:76px}
       if (!S.access) items.push(['acc', 'Get IV or IO access (see the IO tab).']);
       if (dueEpi()) items.push(['epi', `💉 Epinephrine ${D(e, '')} IV/IO (1:10,000 minijet) now, after shock ${S.shocks}.`, true]);
       else if (dueAA()) items.push(['amio' + (S.amio + S.lido), `Amiodarone ${D(a, '')} (${S.amio === 0 ? '1st dose' : '2nd dose'}), <i>or</i> lidocaine ${S.lido === 0 ? '1–1.5 mg/kg' : '0.5–0.75 mg/kg'}${W() ? ' = ' + D(l, '') : ''}, now after shock ${S.shocks}.`, true]);
-      if (S.shocks >= 2 && S.epiCycle === S.cycle) items.push(['epiw', `✓ Epinephrine given after shock ${S.shocks}. Next drug after shock ${S.shocks + 1}: amiodarone or lidocaine.`]);
-      if (S.shocks >= 3 && S.aaCycle === S.cycle) items.push(['aaw', `✓ Antiarrhythmic given after shock ${S.shocks}. Next drug after shock ${S.shocks + 1}: epinephrine.`]);
+      if (S.shocks >= 2 && S.epiCycle === S.cycle) items.push(['epiw', `✓ Epinephrine given after shock ${S.shocks}. Next drug after shock ${S.shocks + 1}: ${nAA()}.`]);
+      if (S.shocks >= 3 && S.aaCycle === S.cycle) items.push(['aaw', `✓ Antiarrhythmic given after shock ${S.shocks}. Next drug after shock ${S.shocks + 1}: ${nEpi()}.`]);
       if (S.shocks >= 1 && !dueEpi() && !dueAA() && S.epiCycle !== S.cycle && S.aaCycle !== S.cycle) {
         const nx = S.shockCycle === S.cycle ? S.shocks + 1 : S.shocks + 1;
-        items.push(['nextdrug', nx < 2 ? 'Epinephrine after shock 2.' : nx % 2 === 0 ? `Next drug: epinephrine, after shock ${nx}.` : `Next drug: amiodarone or lidocaine, after shock ${nx}.`]);
+        items.push(['nextdrug', nx <= 2 || nx % 2 === 0 ? `Next drug after shock ${Math.max(nx, 2)}: ${nEpi()}.` : `Next drug after shock ${nx}: ${nAA()}.`]);
       }
       items.push(['air', S.airway ? 'Advanced airway in: 1 breath every 6 s (10/min), continuous compressions. If ETCO₂ is low or falling, improve CPR quality.' : 'Consider an advanced airway; use capnography.']);
       items.push(['hs', 'Think of reversible causes (H’s and T’s). Use the search below.']);

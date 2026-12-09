@@ -118,8 +118,9 @@ body.cbDocked{padding-bottom:76px}
   function epi() { const w = W(); if (!w) return null; const mg = Math.min(0.01 * w, 1); return { mg, ml: mg / 0.1 }; }
   function amio() { const w = W(); if (!w) return null; const mg = Math.min(5 * w, 300); return { mg, ml: mg / 50 }; }
   function lido() { const w = W(); if (!w) return null; const mg = Math.min(w, 100); return { mg, ml: mg / 20 }; }
-  const jkg = n => (n <= 1 ? 2 : 4);
-  function joules(n) { const w = W(); if (!w) return null; return Math.round(jkg(n) * w) + ' J (' + jkg(n) + ' J/kg' + (n >= 3 ? '; may increase, max 10 J/kg or adult dose' : '') + ')'; }
+  // Shock energy: 2, 4, 6, 8, then 10 J/kg (maximum) for shock 5 and after. Never above 360 J.
+  const jkg = n => Math.min(2 * Math.max(n, 1), 10);
+  function joules(n) { const w = W(); if (!w) return null; const k = jkg(n), j = Math.round(k * w); return j > 360 ? '360 J (defibrillator maximum; ' + k + ' J/kg)' : j + ' J (' + k + ' J/kg' + (k === 10 ? ', maximum' : '') + ')'; }
   const D = (o, k) => o ? `<b class="d">${fx(o.mg)} mg = ${fx(o.ml)} mL</b>` : `<b class="d">${k} (enter weight)</b>`;
 
   const RH = { VF: 'VF', pVT: 'Pulseless VT', PEA: 'PEA', ASY: 'Asystole', ROSC: 'ROSC (pulse back)' };

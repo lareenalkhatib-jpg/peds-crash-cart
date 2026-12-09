@@ -91,6 +91,8 @@
 .cbOv .cbRh{width:100%;max-width:520px}.cbOv .cbRh button{background:#fff;color:#111;border-color:#fff;min-height:60px;font-size:18px}
 .cbOv .cbRh button.shk{background:#ffe1c2}
 .cbOv p{margin:0;font-size:17px}
+.cbOv.pre{background:#ffd9d9;color:#7a0f0f}.cbOv.pre .j{font-size:clamp(44px,15vw,96px);font-weight:900;line-height:1.05}.cbOv.pre h2{font-size:clamp(30px,9vw,52px);letter-spacing:.02em}
+.cbOv.pre button{font:inherit;font-weight:800;font-size:18px;min-height:52px;padding:8px 22px;border-radius:14px;border:2px solid #7a0f0f;background:#fff;color:#7a0f0f;cursor:pointer}
 .cbDock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#111418;color:#fff;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px));padding-bottom:max(10px,env(safe-area-inset-bottom,0px));box-shadow:0 -2px 8px rgba(0,0,0,.25)}
 .cbDock.pre{background:#f8b4b4;color:#111}.cbDock.cd,.cbDock.chk{background:#b42318}.cbDock.rosc{background:#1e7a3c}
 .cbDock .t{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-width:3.2em}
@@ -455,7 +457,7 @@ body.cbDocked{padding-bottom:76px}
     if (b.dataset.rh) { rhOpen = false; setRhythm(b.dataset.rh, S.awaiting); goDo(); return; }
     if (b.dataset.q) { lastQ = b.dataset.q.toLowerCase().replace('high potassium', 'potassium high').replace('low glucose', 'glucose'); const q = root.querySelector('#cbQ'); q.value = lastQ; search(lastQ); return; }
     const a = b.dataset.a; if (!a) return;
-    if (a === 'start') { if (S.active && !confirm('Start a new code? The current log will be cleared.')) return; startCode(); goStart(); }
+    if (a === 'start') { primeSpeech(); if (S.active && !confirm('Start a new code? The current log will be cleared.')) return; startCode(); goStart(); }
     else if (a === 'end') endCode();
     else if (a === 'mute') { S.mute = !S.mute; save(); renderAll(); }
     else if (a === 'rearrest') reArrest();
@@ -480,8 +482,13 @@ body.cbDocked{padding-bottom:76px}
 
   // ---------- full-screen countdown and rhythm check ----------
   const ov = document.createElement('div'); ov.className = 'cbOv'; ov.hidden = true; ov.setAttribute('role', 'alertdialog'); document.body.appendChild(ov);
-  ov.addEventListener('click', e => { const b = e.target.closest('button[data-rh]'); if (b) { ov.hidden = true; rhOpen = false; setRhythm(b.dataset.rh, true); goDo(); } });
+  ov.addEventListener('click', e => { if (e.target.closest('[data-a=prehide]')) { S.preHide = S.cycle; ov.hidden = true; ov.dataset.k = ''; return; } const b = e.target.closest('button[data-rh]'); if (b) { ov.hidden = true; rhOpen = false; setRhythm(b.dataset.rh, true); goDo(); } });
+  function preJ() { const n = S.shocks + 1, k = jkg(n), w = W(); if (!w) return { big: k + ' J/kg', small: 'Shock ' + n + ' · enter weight for joules', say: k + ' joules per kilogram' }; const j = Math.min(Math.round(k * w), 360); return { big: j + ' J', small: 'Shock ' + n + ' · ' + k + ' J/kg' + (j === 360 ? ' · defibrillator maximum' : ''), say: j + ' joules' }; }
+  function speak(t) { if (S.mute) return; try { const ss = window.speechSynthesis; if (!ss) return; ss.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.95; u.volume = 1; ss.speak(u); } catch (e) {} }
+  function primeSpeech() { try { const ss = window.speechSynthesis; if (ss && !primeSpeech.done) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; ss.speak(u); primeSpeech.done = true; } } catch (e) {} }
   function showOverlay(kind, n, over) {
+    ov.classList.toggle('pre', kind === 'pre');
+    if (kind === 'pre') { if (ov.dataset.k !== 'pre' || ov.hidden) { const p = preJ(); ov.innerHTML = `<h2>⚡ PRE-CHARGE NOW</h2><div class="j">${p.big}</div><p><b>${p.small}</b></p><p>Charge the defibrillator now. Next compressor ready.<br>If the rhythm is not shockable at the check, disarm safely.</p><p>Rhythm check in <b id="cbPreN">${n}</b> s</p><button type="button" data-a="prehide">Hide</button>`; } ov.hidden = false; const e = ov.querySelector('#cbPreN'); if (e) e.textContent = n; ov.dataset.k = 'pre'; return; }
     if (kind === 'cd') { ov.hidden = false; ov.innerHTML = `<h2>Get ready to switch</h2><div class="n">${n}</div><p>Next compressor in position. Defibrillator charged.</p>`; }
     else if (kind === 'chk') {
       if (ov.dataset.k !== 'chk' || ov.hidden) ov.innerHTML = `<h2>STOP: rhythm check<br>switch compressors</h2><p>Pause under 10 seconds · <b id="cbOver">0 s</b></p>${rhButtons('')}<p style="font-size:14px">Tap the rhythm to start the next cycle.</p>`;
@@ -508,13 +515,14 @@ body.cbDocked{padding-bottom:76px}
     let phase = 'cpr';
     if (c >= CYCLE) phase = 'chk'; else if (c >= CD) phase = 'cd'; else if (c >= PRE) phase = 'pre';
     clock.className = 'cbClock' + (phase === 'cpr' ? '' : ' ' + phase);
-    ph.textContent = phase === 'cpr' ? (S.rhythm ? 'CPR: push hard and fast' : 'CPR: check the rhythm') : phase === 'pre' ? '⚡ PRE-CHARGE · next compressor ready' : phase === 'cd' ? 'Switching in ' + Math.ceil(CYCLE - c) : 'RHYTHM CHECK';
+    ph.textContent = phase === 'cpr' ? (S.rhythm ? 'CPR: push hard and fast' : 'CPR: check the rhythm') : phase === 'pre' ? '⚡ PRE-CHARGE ' + preJ().big + ' · next compressor ready' : phase === 'cd' ? 'Switching in ' + Math.ceil(CYCLE - c) : 'RHYTHM CHECK';
     dock.className = 'cbDock' + (phase === 'cpr' ? '' : ' ' + phase); dock.querySelector('#cbDT').textContent = mmss(Math.min(c, CYCLE)); dock.querySelector('#cbDP').textContent = ph.textContent; dock.querySelector('#cbDS').innerHTML = cycLabel() + '<br>Code ' + mmss(el());
-    if (phase === 'pre' && S.preFor !== S.cycle) { S.preFor = S.cycle; beep(660, 180, 2); buzz([150, 80, 150]); log(`Cycle ${evCyc()}, 1:45: pre-charge the defibrillator; next compressor ready.`); renderLogOnly(); }
+    if (phase === 'pre' && S.preFor !== S.cycle) { S.preFor = S.cycle; beep(660, 180, 2); buzz([150, 80, 150]); setTimeout(() => speak('Pre-charge now. Charge to ' + preJ().say + '.'), 500); log(`Cycle ${evCyc()}, 1:45: pre-charge the defibrillator to ${preJ().big} (shock ${S.shocks + 1}); next compressor ready.`); renderLogOnly(); }
     if (phase === 'chk' && S.chkFor !== S.cycle) { S.chkFor = S.cycle; beep(440, 700, 1); buzz([400]); }
     S.awaiting = phase === 'chk';
     if (phase === 'cd') { const n = Math.ceil(CYCLE - c); if (n !== lastSec) { beep(990, 120, 1); buzz(80); lastSec = n; } if (paneVisible()) showOverlay('cd', n); else showOverlay(''); }
     else if (phase === 'chk') { if (paneVisible()) showOverlay('chk', 0, c - CYCLE); else showOverlay(''); }
+    else if (phase === 'pre' && S.preHide !== S.cycle && paneVisible()) showOverlay('pre', Math.ceil(CYCLE - c));
     else showOverlay('');
   }
   function renderLogOnly() { const l = root.querySelector('#cbLog'); if (l) { l.innerHTML = logHTML(); l.scrollTop = l.scrollHeight; } }

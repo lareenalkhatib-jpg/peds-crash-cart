@@ -80,7 +80,7 @@
   // ---------- Bradycardia (step by step) ----------
   // B.hr: HR < 60? B.sym: causing symptoms? B.bmv: time bag-mask ventilation started; B.re: reassess shown;
   // B.still: still bradycardic with symptoms after ventilation; B.epi / B.atro: times given.
-  const BMV_S = 120;
+  const BMV_S = 120, CPR_S = 120;
   let B = { hr: null, sym: null, bmv: null, re: false, still: null, epi: [], atro: [] };
   const now = () => Date.now();
   const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -106,7 +106,13 @@
         (B.still === false ? `<ul><li>Keep supporting airway and breathing; continue oxygen.</li><li>Monitor closely; look for and treat the cause.</li><li>Expert consultation. If the heart rate falls again, tap <b>Yes</b>.</li></ul>` : ''), B.still == null));
       if (B.re && B.still) {
         const le = B.epi.length ? (now() - B.epi[B.epi.length - 1]) / 1000 : null;
-        s.push(stp(5, 'Start CPR', `<ul>
+        const ct = (now() - B.cpr) / 1000, cl = CPR_S - ct;
+        const sw = B.better ? `<div class="arDose" style="margin:0 0 10px"><div style="text-align:center">⏱ <b>Compressions stopped</b> after ${B.cyc} cycle${B.cyc > 1 ? 's' : ''}: heart rate improved</div></div>` :
+          `<div class="arDose" style="margin:0 0 10px"><div class="${B.chk ? '' : 'urgent'}" style="text-align:center">⏱ <b>CPR cycle ${B.cyc}</b>
+            <b class="v arCprT" style="font-size:34px;font-variant-numeric:tabular-nums">${mmss(ct)}</b>
+            <span style="font-size:15px">${B.chk ? '<b>2 minutes: check heart rate and pulse now</b>' : `Check heart rate and pulse in <b class="arCprL">${mmss(cl)}</b>`}</span>
+            ${B.chk ? '' : `<div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" data-bk="chk:1">Check now</button></div>`}</div></div>`;
+        s.push(stp(5, 'Start CPR', `${sw}<ul>
           <li><b>Start chest compressions</b>: 15:2 with 2 rescuers (30:2 alone). Infants: two-thumb encircling-hands technique.</li>
           <li><b>Advanced airway</b> when possible: then continuous compressions and 1 breath every 2–3 seconds.</li></ul>
           <div class="arDose">
@@ -118,17 +124,31 @@
               <b class="v">${w ? `${fx(atroMg())} mg = ${fx(atroMg() / 0.1)} mL of 0.1 mg/mL` : '0.02 mg/kg (enter weight)'}</b>
               ${B.atro.length ? `<span style="font-size:15px">Given ${B.atro.length}×</span>` : ''}
               ${B.atro.length < 2 ? `<div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" data-bk="atro:1">Atropine ${B.atro.length + 1}: tap when given</button></div>` : ''}</div>
-            <div><b>Consider pacing</b> (transthoracic or transvenous). Get expert help.</div>
-            <div><b>Treat the cause</b>: hypoxia, hypothermia, head injury, heart block, toxins (beta blockers, calcium-channel blockers, digoxin), heart transplant.</div>
           </div>
-          <p class="arQ" style="margin-top:12px">Reassess every 2 minutes</p><ul>
-            <li>Heart rate 60/min or more with better perfusion: stop compressions, keep supporting, find the cause.</li>
-            <li><b>No pulse:</b> go to Code Blue.</li></ul>
-          <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-goto="code">Pulse lost: open Code Blue</button></div>`, true));
+          <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-goto="code">Pulse lost: open Code Blue</button></div>`, !B.chk && !B.better));
+        if (!B.better && (B.chk || B.stillN)) {
+          const causes = `<div><b>Treat the underlying cause</b>:<ul style="margin:6px 0 0">
+              <li><b>Hypoxia</b>: check airway, tube position, oxygen, chest rise</li>
+              <li><b>Hypothermia</b>: warm the child</li>
+              <li><b>Raised intracranial pressure / head injury</b></li>
+              <li><b>Heart block</b> or post-cardiac-surgery / heart transplant</li>
+              <li><b>Toxins</b>: beta blockers, calcium-channel blockers, digoxin, clonidine, organophosphates</li>
+              <li><b>Electrolytes</b>: hyperkalaemia; check glucose</li></ul></div>`;
+          s.push(stp(6, `2-minute check${B.stillN ? ` (${B.stillN} done)` : ''}`, (B.chk ? `<p class="arQ">Still bradycardia (below 60/min) with poor perfusion?</p>
+            <div class="arChoice"><button type="button" class="red" data-bk="again:1">Yes: still bradycardic</button><button type="button" data-bk="better:1">No: HR 60+ and better</button></div>
+            <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-goto="code">No pulse: open Code Blue</button></div>` : '') +
+            (B.stillN && !B.chk ? `<p class="arQ">Still bradycardic: CPR continues</p><div class="arDose"><div class="urgent">⏱ CPR cycle ${B.cyc}: <b class="arCprT">${mmss((now() - B.cpr) / 1000)}</b> · next check in <b class="arCprL">${mmss(CPR_S - (now() - B.cpr) / 1000)}</b></div>
+              <div class="urgent"><b>Consider pacing</b>: transthoracic (pads) or transvenous. Get cardiology / expert help.</div>${causes}
+              <div>Epinephrine every 3–5 min (see above). Atropine for vagal tone or primary AV block.</div></div>` : ''), B.chk));
+        }
+        if (B.better) s.push(stp(7, 'Heart rate improved', `<ul><li><b>Stop compressions.</b> Keep supporting airway and breathing; continue oxygen.</li>
+            <li>Monitor closely: heart rate, blood pressure, SpO2, perfusion. Check every few minutes.</li>
+            <li>Look for and treat the cause; 12-lead ECG; expert consultation.</li></ul>
+            <div class="arChoice" style="grid-template-columns:1fr;margin:8px 0 0"><button type="button" class="red" data-bk="restart:1">Heart rate below 60 again: restart CPR</button></div>`, true));
       }
     }
     const reset = B.hr != null ? `<button type="button" class="arReset" data-bk="reset:1" style="justify-self:start;font:inherit;font-weight:700;font-size:15px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;cursor:pointer">↺ Start again</button>` : '';
-    return `<div class="ar">${reset}${weightBox()}${s.join('')}<p class="arNote">Based on the PALS bradycardia-with-a-pulse algorithm (AHA/AAP 2025). The 2-minute ventilation period before CPR is this hospital's practice. Follow the team leader.</p></div>`;
+    return `<div class="ar">${reset}${weightBox()}${s.join('')}<p class="arNote">Based on the PALS bradycardia-with-a-pulse algorithm (AHA/AAP 2025). The 2-minute ventilation period before CPR and the 2-minute CPR cycles with reassessment are this hospital's practice. Follow the team leader.</p></div>`;
   }
   function bradyTick() {
     if (!B.hr || !B.sym) return;
@@ -136,6 +156,11 @@
       const t = (now() - B.bmv) / 1000;
       if (t >= BMV_S) { B.re = true; try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {} render(); bradyGo(); return; }
       const a = $('arBmvT'), l = $('arBmvL'); if (a) a.textContent = mmss(t); if (l) l.textContent = mmss(BMV_S - t);
+    }
+    if (B.cpr && !B.better) {
+      const t = (now() - B.cpr) / 1000;
+      if (t >= CPR_S && !B.chk) { B.chk = true; try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {} render(); bradyGo(); return; }
+      document.querySelectorAll('.arCprT').forEach(a => a.textContent = mmss(t)); document.querySelectorAll('.arCprL').forEach(l => l.textContent = mmss(CPR_S - t));
     }
     if (B.epi.length) { const e = $('arEpiT'); const le = (now() - B.epi[B.epi.length - 1]) / 1000; if (e) e.textContent = mmss(le); if ((le >= 180) !== !!B.due) { B.due = le >= 180; render(); } }
   }
@@ -149,10 +174,14 @@
     else if (k === 'sym') { B.sym = v; B.bmv = null; B.re = false; B.still = null; B.epi = []; B.atro = []; }
     else if (k === 'bmv') { B.bmv = now(); }
     else if (k === 're') { B.re = true; }
-    else if (k === 'still') { B.still = v; }
+    else if (k === 'still') { B.still = v; if (v) { B.cpr = now(); B.cyc = 1; B.chk = false; B.stillN = 0; B.better = false; } else B.cpr = null; }
+    else if (k === 'chk') { B.chk = true; }
+    else if (k === 'again') { B.stillN = (B.stillN || 0) + 1; B.cyc++; B.cpr = now(); B.chk = false; }
+    else if (k === 'better') { B.better = true; B.chk = false; }
+    else if (k === 'restart') { B.better = false; B.cyc++; B.cpr = now(); B.chk = false; }
     else if (k === 'epi') { B.epi.push(now()); B.due = false; }
     else if (k === 'atro') { if (B.atro.length < 2) B.atro.push(now()); }
-    render(); if (k !== 'epi' && k !== 'atro') bradyGo();
+    render(); if (k === 'again' || k === 'restart') { const st = $('bradyRoot').querySelectorAll('.arStep'); const el = k === 'again' ? st[st.length - 1] : $('bradyRoot').querySelector('.arCprT'); if (el) { const hdr = Math.max(...[...document.querySelectorAll('header,#tabs,.top,.sticky,[class*=sticky]')].filter(x => getComputedStyle(x).position.match(/sticky|fixed/)).map(x => x.getBoundingClientRect().bottom), 0); const r = el.getBoundingClientRect(); window.scrollTo({ top: r.top + scrollY - Math.max(hdr, 0) - (k === 'again' ? 10 : 120), behavior: 'smooth' }); } } else if (k !== 'epi' && k !== 'atro') bradyGo();
   }
 
   // ---------- Tachycardia ----------

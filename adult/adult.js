@@ -1,4 +1,4 @@
-// Adult Emergency Guide: drugs, airway, IO and defib from the KHUH adult crash cart (RMS.KHUH.GEN.F.036).
+// Adult Emergency Guide: drugs, airway, IO and defib for a standard adult crash cart.
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,7 +30,7 @@
       { n: 'Hydrocortisone', c: '100 mg vial (50 mg/mL after 2 mL)', dose: '100–200 mg', give: () => '100 mg', draw: () => '2 mL', note: 'Adrenal crisis 100 mg; anaphylaxis or severe asthma 100–200 mg. Check the reconstitution volume for your product.' },
       { n: 'Furosemide', c: '20 mg/2 mL ampoule, 10 mg/mL', dose: '40 mg IV (20–40 mg)', give: () => '40 mg', draw: () => '4 mL', note: 'Acute pulmonary oedema. Slowly, no faster than 4 mg/min. Higher doses if already on furosemide.' },
     ] },
-    { g: 'Not on the crash cart: preparation from the KHUH IV Medication Administration Guidelines (Version 3, 2023)', items: [
+    { g: 'Not on the crash cart: preparation per local IV medication administration guidelines', items: [
       { n: 'Adrenaline (epinephrine) infusion', c: 'Not on the cart. Dilute in NS or D5W: standard 4 or 16 microgram/mL (maximum 64 microgram/mL)', dose: 'Bradycardia: 2–10 microgram/min (AHA 2025), titrate to response', give: () => '2–10 microgram/min', draw: () => 'e.g. 1 mg in 250 mL = 4 microgram/mL: 30–150 mL/h', note: 'Central line preferred for continuous infusion. Do not use if discoloured or if it contains a precipitate. Critical care areas, ED, OT.' },
       { n: 'Dopamine infusion', wt: true, c: 'Not on the cart. Dilute in NS or D5W: standard 1.6 mg/mL (maximum 3.2 mg/mL)', dose: 'Bradycardia: 5–20 microgram/kg/min (AHA 2025)', give: () => '5–20 microgram/kg/min', draw: () => W() ? `400 mg in 250 mL = 1.6 mg/mL: ${fx(5 * W() * 60 / 1600)}–${fx(20 * W() * 60 / 1600)} mL/h` : '400 mg in 250 mL = 1.6 mg/mL (mL/h = microgram/kg/min × kg × 60 ÷ 1600)', note: 'Do not give with sodium bicarbonate or other alkaline solutions. Do not use if darker than slightly yellow. Critical care areas, ED, OT.' },
       { n: 'Noradrenaline (norepinephrine) infusion', c: 'Not on the cart. Dilute in D5W or NS: 4–16 microgram/mL (maximum 32–64 microgram/mL)', dose: 'After ROSC: titrate to MAP ≥ 65 mmHg (AHA 2025)', give: () => '0.01–3.3 microgram/kg/min, titrate to MAP', draw: () => 'e.g. 4 mg in 250 mL = 16 microgram/mL', note: 'Not for IV push. Central line preferred. Do not give sodium bicarbonate or any alkaline solution through the same line. Critical care areas, ED, OT.' },

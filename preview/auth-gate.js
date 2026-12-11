@@ -84,7 +84,7 @@
   let registering = false;
   auth.onAuthStateChanged(async u => {
     if (registering) return;
-    if (!u) { lock('gSignin'); return; }
+    if (!u) { lock('gSignin'); if (/register/i.test(location.hash)) $('toRegister').click(); return; }
     let c = validCache(u.uid);
     if (c && PREVIEW && !c.admin) c = null;
     if (c) openApp(c.name, c.admin); else show('gLoading');

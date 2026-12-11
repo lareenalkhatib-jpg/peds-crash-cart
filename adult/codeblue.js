@@ -39,6 +39,12 @@
 @keyframes cbPulse{50%{opacity:.6}}
 .cbCard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
 .cbCard h3{margin:0 0 8px;font-size:19px}
+.cb.pick > .cbCard,.cb.pick > p{display:none}
+.cbRole{order:-1;border:3px solid #1e7a3c;border-radius:16px;padding:16px;background:var(--bg)}.cbRole h3{margin:0 0 4px;font-size:22px}
+.cbRole .cbRoleB{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cbRole button{font:inherit;font-weight:800;font-size:19px;min-height:96px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:8px}
+.cbRole button span{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-top:4px}
+.cbRole button[data-role=lead]{border-color:#1d4ed8}.cbRole button[data-role=rec]{border-color:#b42318}
 .cbRhMini{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;font-size:17px}.cbRhMini .cbB{flex:none;min-height:40px}
 .cbRh{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:8px}
 .cbRh button{font:inherit;font-weight:700;font-size:16px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
@@ -388,13 +394,17 @@ body.cbDocked{padding-bottom:76px}
     }
     const items = todo(); if (S.shockCycle === S.cycle) S.done.shockdone = true; { const given = !!(S.epi.length && !dueEpi()); if (!shockable(S.rhythm)) S.done.epi = given; S.done.epiw = shockable(S.rhythm) ? S.epiCycle === S.cycle : given; S.done.aaw = S.aaCycle === S.cycle; }
     const sinceEpi = S.epi.length ? el() - S.epi[S.epi.length - 1] : null;
-    root.innerHTML = `<div class="cb">
+    const pick = S.active && !S.role;
+    root.innerHTML = `<div class="cb${pick ? ' pick' : ''}">
       <div class="cbClock" id="cbClock">
         <div class="cbRow"><span class="cbSmall">Started <b>${clock(0)}</b> · Code time <b id="cbTotal">0:00</b></span><span class="cbSmall" id="cbCyc"></span></div>
         <div class="cbRow"><span class="cbBig" id="cbTimer">0:00</span><span class="cbPhase" id="cbPhase"></span></div>
         <div class="cbProg"><i id="cbBar"></i></div>
-        <div class="cbBtns">${S.active ? `<button type="button" class="cbB" data-a="mute">${S.mute ? '🔇 Sound off' : '🔊 Sound on'}</button><button type="button" class="cbB" data-a="end">■ End code</button>` : `<button type="button" class="cbB" data-a="start">▶ New code</button>`}${S.rosc && S.active ? '<button type="button" class="cbB" data-a="rearrest">Re-arrest: restart CPR</button>' : ''}</div>
+        <div class="cbBtns">${S.active ? `<button type="button" class="cbB" data-a="mute">${S.mute ? '🔇 Sound off' : '🔊 Sound on'}</button><button type="button" class="cbB" data-a="end">■ End code</button>${S.role ? `<button type="button" class="cbB" data-a="role">${S.role === 'lead' ? '👤 Team leader' : '📝 Recorder'} · change</button>` : ''}` : `<button type="button" class="cbB" data-a="start">▶ New code</button>`}${S.rosc && S.active ? '<button type="button" class="cbB" data-a="rearrest">Re-arrest: restart CPR</button>' : ''}</div>
       </div>
+      ${pick ? `<div class="cbRole"><h3>Who is using this phone?</h3><div class="small">Choose your role. The timer is already running.</div><div class="cbRoleB">
+        <button type="button" data-role="lead">👤 Team leader<span>No pre-charge alert or countdown</span></button>
+        <button type="button" data-role="rec">📝 Recorder<span>With pre-charge alert, voice and countdown</span></button></div></div>` : ''}
       ${S.rhythm && !rhOpen ? `<div class="cbCard cbRhMini"><span>Rhythm: <b>${RH[S.rhythm]}</b></span><button type="button" class="cbB" data-a="chgrh">Change</button></div>` : `<div class="cbCard"><h3>Rhythm now${S.rhythm ? ': ' + RH[S.rhythm] : ''}</h3>${rhButtons(S.rhythm)}
         <form class="cbType" id="cbTypeF"><input id="cbTypeI" placeholder="Or type the rhythm (e.g. VF, PEA, asystole)" autocomplete="off" aria-label="Type the rhythm"><button type="submit" class="cbB" style="flex:none">Set</button></form><div class="small" id="cbTypeMsg"></div></div>`}
       <div class="cbCard" id="cbDo"><h3>${S.rosc ? 'After ROSC: do now' : 'This cycle: do now'}</h3>
@@ -437,12 +447,14 @@ body.cbDocked{padding-bottom:76px}
   function goEl(d) { if (!d) return; let off = 8; ['bar', 'tabs'].forEach(id => { const el = document.getElementById(id); if (el && getComputedStyle(el).position === 'sticky') off += el.getBoundingClientRect().height; }); window.scrollTo({ top: d.getBoundingClientRect().top + scrollY - off, behavior: 'smooth' }); }
   const goDo = () => setTimeout(() => goEl(root.querySelector('#cbDo')), 60);
   // After starting: timer at the top, rhythm choice right below (a missing-weight warning stays in view).
-  const goStart = () => setTimeout(() => goEl(root.querySelector('.cb > .cbWarn') || root.querySelector('#cbClock')), 60);
+  const goStart = () => setTimeout(() => goEl(root.querySelector('.cbRole') || root.querySelector('.cb > .cbWarn') || root.querySelector('#cbClock')), 60);
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.role) { S.role = b.dataset.role; log('This phone: ' + (S.role === 'lead' ? 'team leader' : 'recorder') + '.'); save(); renderAll(); goStart(); return; }
     if (b.dataset.rh) { rhOpen = false; setRhythm(b.dataset.rh, S.awaiting); goDo(); return; }
     if (b.dataset.q) { lastQ = b.dataset.q.toLowerCase().replace('high potassium', 'potassium high').replace('low glucose', 'glucose'); const q = root.querySelector('#cbQ'); q.value = lastQ; search(lastQ); return; }
     const a = b.dataset.a; if (!a) return;
+    if (a === 'role') { S.role = null; save(); renderAll(); goStart(); return; }
     if (a === 'start') { primeSpeech(); if (S.active && !confirm('Start a new code? The current log will be cleared.')) return; startCode(); goStart(); }
     else if (a === 'end') endCode();
     else if (a === 'mute') { S.mute = !S.mute; save(); renderAll(); }
@@ -501,6 +513,7 @@ body.cbDocked{padding-bottom:76px}
     bar.style.width = Math.min(100, c / CYCLE * 100) + '%';
     let phase = 'cpr';
     if (c >= CYCLE) phase = 'chk'; else if (c >= CD) phase = 'cd'; else if (c >= PRE) phase = 'pre';
+    if (S.role === 'lead' && (phase === 'pre' || phase === 'cd')) phase = 'cpr';   // team leader: no pre-charge alert or switch countdown
     clock.className = 'cbClock' + (phase === 'cpr' ? '' : ' ' + phase);
     ph.textContent = phase === 'cpr' ? (S.rhythm ? 'CPR: push hard and fast' : 'CPR: check the rhythm') : phase === 'pre' ? '⚡ PRE-CHARGE ' + preJ().big + ' · next compressor ready' : phase === 'cd' ? 'Switching in ' + Math.ceil(CYCLE - c) : 'RHYTHM CHECK';
     dock.className = 'cbDock' + (phase === 'cpr' ? '' : ' ' + phase); dock.querySelector('#cbDT').textContent = mmss(Math.min(c, CYCLE)); dock.querySelector('#cbDP').textContent = ph.textContent; dock.querySelector('#cbDS').innerHTML = cycLabel() + '<br>Code ' + mmss(el());

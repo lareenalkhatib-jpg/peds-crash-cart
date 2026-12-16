@@ -21,6 +21,7 @@
     <a href="${toPeds}" role="tab" aria-selected="${!adult}" class="${adult ? '' : 'on'}" data-m="peds" draggable="false">👶 Pediatric</a>
     <a href="${toAdult}" role="tab" aria-selected="${adult}" class="${adult ? 'on' : ''}" data-m="adult" draggable="false">🧑 Adult</a>`;
   const go = m => {
+    try { sessionStorage.setItem('rgHome', '1'); } catch (e) {}
     if ((m === 'adult') === adult) return;
     box.classList.toggle('adult', m === 'adult');
     box.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.m === m));

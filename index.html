@@ -230,7 +230,9 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 .gcard{border:0;box-shadow:0 8px 30px rgba(16,24,40,.18)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips button{background:#1d2228;border-color:#2c3136}:root:not([data-theme=light]) input,:root:not([data-theme=light]) select{border-color:#3a4048}}
 </style>
+<style>@keyframes gWait{from{opacity:0}to{opacity:0}}#gate:has(#gLoading:not([hidden])) .gcard{animation:gWait 1.5s}</style>
 </head><body>
+<script src="home.js?v=57"></script>
 
 <div class="iosHelp" id="iosHelp" role="dialog" aria-modal="true" aria-labelledby="iosHelpH" hidden>
  <div class="ihCard">
@@ -400,7 +402,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px">App version 1.35 · 16 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 1.36 · 16 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -764,13 +766,12 @@ document.getElementById('installClose').addEventListener('click',()=>{box.hidden
 }
 </script>
 
-<script src="modeswitch.js?v=56"></script>
-<script src="home.js?v=56"></script>
-<script src="codeblue.js?v=56"></script>
-<script src="arrhythmia.js?v=56"></script>
+<script src="modeswitch.js?v=57"></script>
+<script src="codeblue.js?v=57"></script>
+<script src="arrhythmia.js?v=57"></script>
 <script src="fb/firebase-app-compat.js"></script>
 <script src="fb/firebase-auth-compat.js"></script>
 <script src="fb/firebase-firestore-compat.js"></script>
-<script src="fb-config.js?v=56"></script>
-<script src="auth-gate.js?v=56"></script>
+<script src="fb-config.js?v=57"></script>
+<script src="auth-gate.js?v=57"></script>
 </body></html>

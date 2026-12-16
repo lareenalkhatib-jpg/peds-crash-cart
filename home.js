@@ -1,6 +1,6 @@
-// Start screen: two big choices, Pediatric or Adult. Shown once each time the app is opened.
+// Start screen: two big choices, Pediatric or Adult. Shown first, before sign-in checks, each time the app is opened.
 (function () {
-  const root = document.getElementById('appRoot'); if (!root) return;
+  const root = document.body; if (!root || /register/i.test(location.hash)) return;
   let seen = false; try { seen = sessionStorage.getItem('rgHome') === '1'; } catch (e) {}
   if (/[?&]home=1/.test(location.search)) { seen = false; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
   const css = document.createElement('style');

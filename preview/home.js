@@ -1,7 +1,8 @@
 // Start screen: two big choices, Pediatric or Adult. Shown once each time the app is opened.
 (function () {
   const root = document.getElementById('appRoot'); if (!root) return;
-  let seen = false; try { seen = sessionStorage.getItem('rgHome') === '1' || /[?&]home=0/.test(location.search); } catch (e) {}
+  let seen = false; try { seen = sessionStorage.getItem('rgHome') === '1'; } catch (e) {}
+  if (/[?&]home=1/.test(location.search)) { seen = false; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
   const css = document.createElement('style');
   css.textContent = `
 .rgHome{position:fixed;inset:0;z-index:90;overflow:auto;background:#0b1b2b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}

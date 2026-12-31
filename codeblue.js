@@ -537,7 +537,12 @@ body.cbDocked{padding-bottom:76px}
 .cbFs .fsI .tap{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--mute)}
 .cbFs .fsI .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .cbFs .fsI .two button{font:inherit;font-weight:800;font-size:16px;min-height:52px;border-radius:12px;border:2px solid #b42318;background:var(--bg);color:var(--ink);cursor:pointer}
-.cbFs .fsI.fade{animation:fsFade 5s linear forwards;pointer-events:none;text-decoration:line-through}
+.cbFs .fsI.focus{border-color:#b42318;border-width:3px;animation:fsPulse 1.6s ease-in-out infinite}
+@keyframes fsPulse{0%,100%{background:#fff1f1;box-shadow:0 0 0 0 rgba(180,35,24,.0)}50%{background:#ffc9c9;box-shadow:0 0 0 6px rgba(180,35,24,.18)}}
+@media(prefers-reduced-motion:reduce){.cbFs .fsI.focus{animation:none;background:#ffd9d9}}
+.cbFs .fsI.focus,.cbFs .fsI.focus *{color:#111}
+.cbFs .fsI.rest{opacity:.75}
+.cbFs .fsI.fade{animation:fsFade 3s linear forwards;pointer-events:none;text-decoration:line-through}
 @keyframes fsFade{0%{opacity:.45}100%{opacity:0}}
 .cbFs .fsPrep{border:2px dashed var(--line);border-radius:14px;padding:12px 16px;font-size:17px}
 .cbFs .fsPrep.only{border-style:solid;border-color:#1d4ed8}
@@ -586,10 +591,12 @@ body.cbDocked{padding-bottom:76px}
       prep.push('Keep thinking of reversible causes (H’s and T’s).');
     }
     const live = act.filter(x => x.fade == null);
+    const top = live[0];
+    const cls = x => x === top ? ' focus' : ' rest';
     const rows = act.map(x => {
       if (x.fade != null) return `<div class="fsI fade" style="animation-delay:-${(x.fade / 1000).toFixed(2)}s">${x.t}</div>`;
-      if (/^amio\d/.test(x.k)) return `<div class="fsI${x.hot ? ' now' : ''}">${x.t}<div class="two"><button type="button" data-fsk="${x.k}" data-fsa="amio">Amiodarone given</button><button type="button" data-fsk="${x.k}" data-fsa="lido">Lidocaine given</button></div></div>`;
-      return `<button type="button" class="fsI${x.hot ? ' now' : ''}" data-fsk="${x.k}">${x.t}<span class="tap">Tap when done</span></button>`;
+      if (/^amio\d/.test(x.k)) return `<div class="fsI${cls(x)}">${x.t}<div class="two"><button type="button" data-fsk="${x.k}" data-fsa="amio">Amiodarone given</button><button type="button" data-fsk="${x.k}" data-fsa="lido">Lidocaine given</button></div></div>`;
+      return `<button type="button" class="fsI${cls(x)}" data-fsk="${x.k}">${x === top ? '<span class="tap" style="margin:0 0 6px;color:#b42318">▶ DO THIS NOW</span>' : ''}${x.t}<span class="tap">Tap when done</span></button>`;
     }).join('');
     return `<div class="fsMain"><div class="fsHd"><h2>${S.rosc ? 'After ROSC: do now' : `Cycle ${evCyc()} · ${RH[S.rhythm]}`}</h2><button type="button" class="fsSm" data-fs="rh">Change rhythm</button><button type="button" class="fsSm" data-fs="off">Full view</button></div>
       ${live.length ? '' : `<div class="fsAll">✓ All done for this cycle.</div>`}
@@ -611,7 +618,7 @@ body.cbDocked{padding-bottom:76px}
   function fsTick() {
     if (fs.hidden) return;
     const tNow = now();
-    if (fsKey === 'do' && Object.keys(fading).some(k => tNow - fading[k].t >= 5000)) { Object.keys(fading).forEach(k => { if (tNow - fading[k].t >= 5000) delete fading[k]; }); fsRender(); return; }
+    if (fsKey === 'do' && Object.keys(fading).some(k => tNow - fading[k].t >= 3000)) { Object.keys(fading).forEach(k => { if (tNow - fading[k].t >= 3000) delete fading[k]; }); fsRender(); return; }
     const T = document.getElementById('fsT'); if (!T) return;
     const box = document.getElementById('fsClock'), P = document.getElementById('fsP'), Sx = document.getElementById('fsS'), bar = document.getElementById('fsBar');
     const real = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -637,7 +644,7 @@ body.cbDocked{padding-bottom:76px}
     if (f === 'wok') { const v = parseFloat((document.getElementById('fsWI').value || '').replace(',', '.')); if (!(v >= 0.5 && v <= 150)) { document.getElementById('fsWMsg').textContent = 'Enter a weight between 0.5 and 150 kg, or tap Weight unknown.'; return; } const main = document.getElementById('w'); if (main) { main.value = v; main.dispatchEvent(new Event('input')); } S.wAsked = true; log('Weight: ' + fx(v) + ' kg.'); save(); renderAll(); return; }
     if (f === 'wskip') { S.wAsked = true; save(); renderAll(); return; }
     const k = b.dataset.fsk; if (!k) return;
-    const card = b.closest('.fsI'); const html = card.innerHTML.replace(/<span class="tap">.*?<\/span>/, '').replace(/<div class="two">[\s\S]*<\/div>/, '');
+    const card = b.closest('.fsI'); const html = card.innerHTML.replace(/<span class="tap"[^>]*>.*?<\/span>/g, '').replace(/<div class="two">[\s\S]*<\/div>/, '');
     const it = todo().findIndex(x => x[0] === k);
     fading[k] = { t: now(), html, i: it < 0 ? 99 : it, cyc: S.cycle };
     S.done[k] = true;

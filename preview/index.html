@@ -232,7 +232,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 </style>
 <style>@keyframes gWait{from{opacity:0}to{opacity:0}}#gate:has(#gLoading:not([hidden])) .gcard{animation:gWait 1.5s}</style>
 </head><body>
-<script src="home.js?v=58"></script>
+<script src="home.js?v=59"></script>
 
 <div class="iosHelp" id="iosHelp" role="dialog" aria-modal="true" aria-labelledby="iosHelpH" hidden>
  <div class="ihCard">
@@ -338,9 +338,6 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
         <div class="row"><input id="age" type="text" inputmode="decimal" placeholder="e.g. 2"><select id="unit"><option value="y">years</option><option value="m">months</option></select></div>
         <div class="hint">Used for the tube-size formulas, and to estimate weight if none is entered.</div>
       </div>
-      <div class="field"><label>Quick picks</label>
-        <div class="chips" id="presets"></div>
-      </div>
       <button type="button" class="btn" id="reset">Clear</button>
       <div class="err" id="err"></div>
     </form>
@@ -402,7 +399,7 @@ input:focus,select:focus{outline:none;border-color:#1f3a68;box-shadow:0 0 0 3px 
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <p class="small acct">Signed in as <b id="who"></b> · <a href="admin.html" id="adminLink">&#128274; Admin</a> <button type="button" class="glink" data-signout>Sign out</button></p>
-  <p class="small" style="margin:0 0 10px">App version 1.37 · 30 Dec 2026</p>
+  <p class="small" style="margin:0 0 10px">App version 1.38 · 31 Dec 2026</p>
   <details><summary>Formulas and sources</summary>
   <ul class="small">
     <li>Weight from age (APLS): newborn 3.5 kg; 1–12 months (0.5 × months) + 4; 1–5 years (2 × years) + 8; 6–12 years (3 × years) + 7. Over 12 years the estimate is unreliable, so weigh the child.</li>
@@ -609,8 +606,6 @@ function afterIO(w){
 function bag(w){return w<5?'Infant bag (about 240–500 mL)':w<30?'Paediatric bag (about 500–750 mL)':'Adult bag (1000 mL or more)'}
 
 const PRE=[['Newborn',null,0,'m'],['3 months',null,3,'m'],['6 months',null,6,'m'],['1 year',null,1,'y'],['2 years',null,2,'y'],['4 years',null,4,'y'],['6 years',null,6,'y'],['8 years',null,8,'y'],['10 years',null,10,'y']];
-$('presets').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
-$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];$('w').value='';$('age').value=p[2];$('unit').value=p[3];safe()});
 $('reset').addEventListener('click',()=>{$('w').value='';$('age').value='';safe()});
 ['w','age','unit'].forEach(id=>['input','change','keyup'].forEach(ev=>$(id).addEventListener(ev,()=>safe())));
 $('f').addEventListener('submit',e=>e.preventDefault());
@@ -766,12 +761,12 @@ document.getElementById('installClose').addEventListener('click',()=>{box.hidden
 }
 </script>
 
-<script src="modeswitch.js?v=58"></script>
-<script src="codeblue.js?v=58"></script>
-<script src="arrhythmia.js?v=58"></script>
+<script src="modeswitch.js?v=59"></script>
+<script src="codeblue.js?v=59"></script>
+<script src="arrhythmia.js?v=59"></script>
 <script src="fb/firebase-app-compat.js"></script>
 <script src="fb/firebase-auth-compat.js"></script>
 <script src="fb/firebase-firestore-compat.js"></script>
-<script src="fb-config.js?v=58"></script>
-<script src="auth-gate.js?v=58"></script>
+<script src="fb-config.js?v=59"></script>
+<script src="auth-gate.js?v=59"></script>
 </body></html>

@@ -23,6 +23,7 @@
 .cbSI{display:flex;align-items:center;gap:6px;font-weight:700}
 .cbSI input{font:inherit;font-size:20px;width:100%;max-width:7em;padding:10px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink)}
 .cbGo{flex:1 1 10em;font-size:20px;min-height:58px;background:#1e7a3c!important;border-color:#1e7a3c!important;color:#fff!important}
+.cbClock.lead #cbTimer,.cbClock.lead .cbProg,.cbClock.lead .cbTot{display:none}
 .cbClock{border-radius:16px;padding:16px;background:#111418;color:#fff;display:grid;gap:10px}
 .cbClock.pre{background:#f8b4b4;color:#111}.cbClock.cd,.cbClock.chk{background:#b42318}.cbClock.rosc{background:#1e7a3c}
 .cbRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -397,7 +398,7 @@ body.cbDocked{padding-bottom:76px}
     const pick = S.active && !S.role;
     root.innerHTML = `<div class="cb${pick ? ' pick' : ''}">
       <div class="cbClock" id="cbClock">
-        <div class="cbRow"><span class="cbSmall">Started <b>${clock(0)}</b> · Code time <b id="cbTotal">0:00</b></span><span class="cbSmall" id="cbCyc"></span></div>
+        <div class="cbRow"><span class="cbSmall">Started <b>${clock(0)}</b><span class="cbTot"> · Code time <b id="cbTotal">0:00</b></span></span><span class="cbSmall" id="cbCyc"></span></div>
         <div class="cbRow"><span class="cbBig" id="cbTimer">0:00</span><span class="cbPhase" id="cbPhase"></span></div>
         <div class="cbProg"><i id="cbBar"></i></div>
         <div class="cbBtns">${S.active ? `<button type="button" class="cbB" data-a="mute">${S.mute ? '🔇 Sound off' : '🔊 Sound on'}</button><button type="button" class="cbB" data-a="end">■ End code</button>${S.fsOff === S.cycle ? '<button type="button" class="cbB go" data-a="fson">⛶ Focus view</button>' : ''}${S.role ? `<button type="button" class="cbB" data-a="role">${S.role === 'lead' ? '👤 Team leader' : '📝 Recorder'} · change</button>` : ''}` : `<button type="button" class="cbB" data-a="start">▶ New code</button>`}${S.rosc && S.active ? '<button type="button" class="cbB" data-a="rearrest">Re-arrest: restart CPR</button>' : ''}</div>
@@ -533,6 +534,8 @@ body.cbDocked{padding-bottom:76px}
 .cbFs .fsClock{background:#111418;color:#fff;padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
 .cbFs .fsClock.pre{background:#f8b4b4;color:#111}.cbFs .fsClock.cd,.cbFs .fsClock.chk{background:#b42318}.cbFs .fsClock.rosc{background:#1e7a3c}
 .cbFs .fsT{font-size:clamp(48px,16vw,72px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;grid-row:span 2}
+.cbFs .fsClock.lead .fsT,.cbFs .fsClock.lead .fsBar{display:none}.cbFs .fsClock:not(.lead) .fsChk{display:none}
+.cbFs .fsChk{grid-column:1/-1;font:inherit;font-weight:800;font-size:19px;min-height:60px;border-radius:14px;border:0;background:#b42318;color:#fff;cursor:pointer;margin-top:6px}
 .cbFs .fsP{font-weight:800;font-size:17px}.cbFs .fsS{font-size:14px;opacity:.9}
 .cbFs .fsBar{grid-column:1/-1;height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.cbFs .fsBar i{display:block;height:100%;background:#fff;width:0}`;
   document.head.appendChild(fsCss);
@@ -549,7 +552,7 @@ body.cbDocked{padding-bottom:76px}
     if (S.fsOff === S.cycle) return '';
     return 'do';
   }
-  const clockHTML = () => `<div class="fsClock" id="fsClock"><div class="fsT" id="fsT">0:00</div><div class="fsP" id="fsP"></div><div class="fsS" id="fsS"></div><div class="fsBar"><i id="fsBar"></i></div></div>`;
+  const clockHTML = () => `<div class="fsClock" id="fsClock"><div class="fsT" id="fsT">0:00</div><div class="fsP" id="fsP"></div><div class="fsS" id="fsS"></div><div class="fsBar"><i id="fsBar"></i></div><button type="button" class="fsChk" data-fs="chk">Rhythm check: choose the next rhythm</button></div>`;
   function fsDoHTML() {
     const items = todo(), tNow = now();
     Object.keys(fading).forEach(k => { if (fading[k].cyc !== S.cycle) delete fading[k]; });
@@ -564,8 +567,9 @@ body.cbDocked{padding-bottom:76px}
     Object.keys(fading).forEach(k => { const f = fading[k]; act.push({ k, t: f.html, i: f.i, fade: tNow - f.t }); });
     act.sort((a, b) => (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || a.i - b.i);
     if (!S.rosc) {
-      if (shockable(S.rhythm) || S.shocks) { const p = preJ(); prep.push(`At 1:45: pre-charge the defibrillator to <b class="d">${p.big}</b> (${p.small}).`); }
-      prep.push('At 2:00: rhythm check (pause under 10 seconds) and switch compressors.');
+      const lead = S.role === 'lead';
+      if (shockable(S.rhythm) || S.shocks) { const p = preJ(); prep.push(lead ? `Next shock, if shockable: <b class="d">${p.big}</b> (${p.small}).` : `At 1:45: pre-charge the defibrillator to <b class="d">${p.big}</b> (${p.small}).`); }
+      prep.push(lead ? 'When the recorder calls the rhythm check: pause under 10 seconds, switch compressors, then tap Rhythm check below.' : 'At 2:00: rhythm check (pause under 10 seconds) and switch compressors.');
       prep.push('Keep thinking of reversible causes (H’s and T’s).');
     }
     const live = act.filter(x => x.fade == null);
@@ -586,7 +590,7 @@ body.cbDocked{padding-bottom:76px}
     if (step === 'weight' && fsKey === 'weight' && !fs.hidden) return;   // keep the typed weight
     fsKey = step; fs.hidden = false;
     if (step === 'role') fs.innerHTML = `<div class="fsMain" style="justify-content:center"><h2>Who is using this phone?</h2><p class="fsSub">The code timer is already running.</p><div class="fsBig"><button type="button" class="lead" data-fsrole="lead">👤 Team leader<span>No pre-charge alert or countdown</span></button><button type="button" class="rec" data-fsrole="rec">📝 Recorder<span>With pre-charge alert, voice and countdown</span></button></div></div>${clockHTML()}`;
-    else if (step === 'rhythm') fs.innerHTML = `<div class="fsMain" style="justify-content:center"><h2>${S.fsRh ? 'Change the rhythm' : 'What is the rhythm?'}</h2><p class="fsSub">Start CPR now. Attach the monitor or pads.</p><div class="fsBig two">${['VF', 'pVT', 'PEA', 'ASY'].map(r => `<button type="button" class="${shockable(r) ? 'shk' : ''}" data-fsrh="${r}">${RH[r]}${shockable(r) ? ' ⚡' : ''}<span>${shockable(r) ? 'Shockable' : 'Not shockable'}</span></button>`).join('')}</div><div class="fsBig"><button type="button" data-fsrh="ROSC">ROSC (pulse back)</button>${S.fsRh ? '<button type="button" data-fs="rhcancel">Cancel</button>' : ''}</div></div>${clockHTML()}`;
+    else if (step === 'rhythm') fs.innerHTML = `<div class="fsMain" style="justify-content:center"><h2>${S.fsRh === 'chk' ? 'Rhythm check: what is the rhythm now?' : S.fsRh ? 'Change the rhythm' : 'What is the rhythm?'}</h2><p class="fsSub">${S.fsRh === 'chk' ? 'This starts the next cycle.' : 'Start CPR now. Attach the monitor or pads.'}</p><div class="fsBig two">${['VF', 'pVT', 'PEA', 'ASY'].map(r => `<button type="button" class="${shockable(r) ? 'shk' : ''}" data-fsrh="${r}">${RH[r]}${shockable(r) ? ' ⚡' : ''}<span>${shockable(r) ? 'Shockable' : 'Not shockable'}</span></button>`).join('')}</div><div class="fsBig"><button type="button" data-fsrh="ROSC">ROSC (pulse back)</button>${S.fsRh ? '<button type="button" data-fs="rhcancel">Cancel</button>' : ''}</div></div>${clockHTML()}`;
     else if (step === 'weight') { const w = W(); fs.innerHTML = `<div class="fsMain" style="justify-content:center"><h2>Child’s weight</h2><p class="fsSub">Doses and shock energy are worked out from this.</p><label class="fsW"><input id="fsWI" inputmode="decimal" placeholder="kg" value="${w ? fx(w) : ''}" aria-label="Weight in kg"> kg</label><div class="fsBig"><button type="button" class="fsGo" data-fs="wok">${w ? 'Confirm weight' : 'Use this weight'}</button><button type="button" data-fs="wskip">Weight unknown: continue</button></div><p class="fsSub" id="fsWMsg"></p></div>${clockHTML()}`; setTimeout(() => { const i = document.getElementById('fsWI'); if (i && !w) i.focus(); }, 50); }
     else fs.innerHTML = fsDoHTML();
     fsTick();
@@ -599,8 +603,8 @@ body.cbDocked{padding-bottom:76px}
     const box = document.getElementById('fsClock'), P = document.getElementById('fsP'), Sx = document.getElementById('fsS'), bar = document.getElementById('fsBar');
     const real = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     if (S.rosc) { box.className = 'fsClock rosc'; T.textContent = 'ROSC'; P.textContent = 'Post-arrest care'; Sx.textContent = `Code ${mmss(el())} · time ${real}`; bar.style.width = '100%'; return; }
+    if (S.role === 'lead') { box.className = 'fsClock lead'; P.textContent = 'Team leader · ' + cycLabel(); Sx.textContent = `Code started ${clock(0)} · time ${real}`; return; }
     const c = (tNow - S.cycleStart) / 1000; let ph = c >= CYCLE ? 'chk' : c >= CD ? 'cd' : c >= PRE ? 'pre' : 'cpr';
-    if (S.role === 'lead' && (ph === 'pre' || ph === 'cd')) ph = 'cpr';
     box.className = 'fsClock' + (ph === 'cpr' ? '' : ' ' + ph);
     T.textContent = mmss(Math.min(c, CYCLE));
     P.textContent = ph === 'pre' ? '⚡ Pre-charge now' : ph === 'cd' ? 'Get ready to switch' : ph === 'chk' ? 'Rhythm check' : 'CPR · next check in ' + mmss(Math.max(0, CYCLE - c));
@@ -611,9 +615,10 @@ body.cbDocked{padding-bottom:76px}
   fs.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !S.active) return;
     if (b.dataset.fsrole) { S.role = b.dataset.fsrole; log('This phone: ' + (S.role === 'lead' ? 'team leader' : 'recorder') + '.'); save(); renderAll(); return; }
-    if (b.dataset.fsrh) { const r = b.dataset.fsrh; const change = S.fsRh; S.fsRh = false; setRhythm(r, change ? S.awaiting : false); return; }
+    if (b.dataset.fsrh) { const r = b.dataset.fsrh; const change = S.fsRh; S.fsRh = false; setRhythm(r, change === 'chk' ? true : change ? S.awaiting : false); return; }
     const f = b.dataset.fs;
     if (f === 'rh') { S.fsRh = true; save(); fsRender(); return; }
+    if (f === 'chk') { S.fsRh = 'chk'; save(); fsRender(); return; }
     if (f === 'rhcancel') { S.fsRh = false; save(); fsRender(); return; }
     if (f === 'off') { S.fsOff = S.cycle; save(); renderAll(); return; }
     if (f === 'wok') { const v = parseFloat((document.getElementById('fsWI').value || '').replace(',', '.')); if (!(v >= 0.5 && v <= 150)) { document.getElementById('fsWMsg').textContent = 'Enter a weight between 0.5 and 150 kg, or tap Weight unknown.'; return; } const main = document.getElementById('w'); if (main) { main.value = v; main.dispatchEvent(new Event('input')); } S.wAsked = true; log('Weight: ' + fx(v) + ' kg.'); save(); renderAll(); return; }
@@ -634,7 +639,7 @@ body.cbDocked{padding-bottom:76px}
   function tick() {
     const clock = root.querySelector('#cbClock'); if (!clock) { dock.hidden = true; document.body.classList.remove('cbDocked'); return; }
     const total = root.querySelector('#cbTotal'), tim = root.querySelector('#cbTimer'), ph = root.querySelector('#cbPhase'), bar = root.querySelector('#cbBar'), cyc = root.querySelector('#cbCyc');
-    const showDock = S.active && paneVisible(); dock.hidden = !showDock; document.body.classList.toggle('cbDocked', showDock);
+    const showDock = S.active && paneVisible() && S.role !== 'lead'; dock.hidden = !showDock; document.body.classList.toggle('cbDocked', showDock);
     if (!S.active) { clock.className = 'cbClock'; ph.textContent = 'Code ended'; total.textContent = mmss(S.log.length ? S.log[0].t : 0); showOverlay(''); return; }
     total.textContent = mmss(el());
     const eb = root.querySelector('#cbActs [data-a=epi]'); if (eb && eb.classList.contains('on') && dueEpi()) { renderAll(); return; }
@@ -647,9 +652,9 @@ body.cbDocked{padding-bottom:76px}
     bar.style.width = Math.min(100, c / CYCLE * 100) + '%';
     let phase = 'cpr';
     if (c >= CYCLE) phase = 'chk'; else if (c >= CD) phase = 'cd'; else if (c >= PRE) phase = 'pre';
-    if (S.role === 'lead' && (phase === 'pre' || phase === 'cd')) phase = 'cpr';   // team leader: no pre-charge alert or switch countdown
-    clock.className = 'cbClock' + (phase === 'cpr' ? '' : ' ' + phase);
-    ph.textContent = phase === 'cpr' ? (S.rhythm ? 'CPR: push hard and fast' : 'CPR: check the rhythm') : phase === 'pre' ? '⚡ PRE-CHARGE ' + preJ().big + ' · next compressor ready' : phase === 'cd' ? 'Switching in ' + Math.ceil(CYCLE - c) : 'RHYTHM CHECK';
+    if (S.role === 'lead') phase = 'cpr';   // team leader: no stopwatch, pre-charge alert, switch countdown or timed rhythm check
+    clock.className = 'cbClock' + (phase === 'cpr' ? '' : ' ' + phase) + (S.role === 'lead' ? ' lead' : '');
+    ph.textContent = phase === 'cpr' ? (S.role === 'lead' ? 'Team leader · ' + (S.rhythm ? RH[S.rhythm] : 'check the rhythm') : S.rhythm ? 'CPR: push hard and fast' : 'CPR: check the rhythm') : phase === 'pre' ? '⚡ PRE-CHARGE ' + preJ().big + ' · next compressor ready' : phase === 'cd' ? 'Switching in ' + Math.ceil(CYCLE - c) : 'RHYTHM CHECK';
     dock.className = 'cbDock' + (phase === 'cpr' ? '' : ' ' + phase); dock.querySelector('#cbDT').textContent = mmss(Math.min(c, CYCLE)); dock.querySelector('#cbDP').textContent = ph.textContent; dock.querySelector('#cbDS').innerHTML = cycLabel() + '<br>Code ' + mmss(el());
     if (phase === 'pre' && S.preFor !== S.cycle) { S.preFor = S.cycle; beep(660, 180, 2); buzz([150, 80, 150]); setTimeout(() => speak('Pre-charge now. Charge to ' + preJ().say + '.'), 500); log(`Cycle ${evCyc()}, 1:45: pre-charge the defibrillator to ${preJ().big} (shock ${S.shocks + 1}); next compressor ready.`); renderLogOnly(); }
     if (phase === 'chk' && S.chkFor !== S.cycle) { S.chkFor = S.cycle; beep(440, 700, 1); buzz([400]); }
